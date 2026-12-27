@@ -33,7 +33,9 @@ files in `readdir()` order, which depends on the file system. Compiling with
 the default so an image is the same on every machine (two compiles gave the same SHA-256,
 `7faebbf9…894ca4`). Correction from the second run: that held only for the same source
 folder name, because the image recorded the folder's name. It now records a SHA-256 of the
-input files instead, and a test checks that a renamed folder gives identical bytes.
+input files instead, and a test checks that a renamed folder gives identical bytes. A Mac,
+a Linux container and a renamed copy now give the same bytes for each `iconv` setting
+(`results/2026-12-27-image-determinism/hashes.txt`).
 
 Before matching, 8 of 9,100 sentences differed because of one character: Ruby's EUC-JP
 converter maps A1 BD to U+2014 EM DASH, glibc `iconv` (used by `mecab-dict-index`) maps it to
@@ -91,7 +93,9 @@ YJIT does not change RSS noticeably here (112.2 MB vs 112.0 MB after load).
 ## Second run: MacBook Air M4
 
 Same corpus, dictionary source and protocol as above, plus `natto`, Suika and profiles.
-Raw files: `results/2026-12-27-m4-air-battery/`.
+Raw files: `results/2026-12-27-m4-air-battery/`. That folder was partly rerun and edited by
+hand after the run; its `NOTES.md` lists what changed. The plugged-in run below was made
+cleanly from commit `891d678`.
 
 | | |
 | --- | --- |
@@ -108,7 +112,7 @@ CSV order (the one exact-cost tie) and 9,100 in `readdir` order; fixtures 65/65.
 
 Getting there needed one fix. macOS `iconv`, which Homebrew's `mecab-dict-index` uses, maps
 EUC-JP A1 BD to U+2014 EM DASH, like Ruby's converter and unlike glibc (U+2015). The compiler
-hard-coded glibc's choice, so on a Mac the first attempt gave 9,092/9,100: the same 8
+hard-coded glibc's choice, so on a Mac the first attempt gave 9,092/9,100 (raw files not kept; see `NOTES.md`): the same 8
 sentences as the first run's iconv note, the other way round (`HA—FX16` and others). The
 compiler now takes `iconv: :glibc | :macos` (`script/compile.rb --iconv=macos`), default
 glibc, and `run_benchmarks.sh` asks the oracle which dash it holds and compiles to match
@@ -132,12 +136,14 @@ platform MeCab's dictionary was built on.
 - Kanaashi is 6.2× faster than Suika under YJIT (8.4× with ZJIT) and gives MeCab's output;
   Suika matches MeCab's surfaces on 8,325 of 9,100 sentences (91.5%) and gives 214,747 tokens.
   548 of the 775 differing sentences involve katakana runs that Suika keeps as one token
-  (セキュリティホール, セントラル・リーグ) where MeCab splits them. Not investigated further.
+  (セキュリティホール, セントラル・リーグ) where MeCab splits them
+  (`bench/suika_diff.rb`; output in `results/2026-12-27-m4-air-ac/suika-differences.txt`).
+  Not investigated further.
 - The JITs gain more here than on the Xeon: YJIT is 6.7× the interpreter (3.5× there),
   ZJIT 9.1× (4.4× there). The M4 is 3.3× faster than the Xeon on YJIT, 3.6× on ZJIT, 4.5× on
   MeCab, and 1.7× on the interpreter.
 - MeCab's corpus pass is only about 40 ms, so its passes vary by up to 15% (0.0415–0.0486 s);
-  an earlier run of the same binary in this session gave a 0.0378 s median. Ratios against
+  the unkept first attempt gave a 0.0378 s median. Ratios against
   MeCab carry that noise (YJIT: 13.0× here, 14.6× against the earlier median).
 - Kanaashi's three interpreter runs: medians 3.658, 3.698, 3.809 s; the middle one is shown.
   JIT passes stayed within 7%.

@@ -1,0 +1,26 @@
+suika 0.3.3, ruby 4.1.0 (2026-12-25 revision 149c31e378) +YJIT +PRISM [arm64-darwin27]
+sentences: 9100, differing: 775
+katakana: 548
+latin_digits_space: 129
+other: 98
+
+line 3 (katakana): mecab ["セントラル", "・", "リーグ"], suika ["セントラル・リーグ"]
+line 11 (katakana): mecab ["セキュリティ", "ホール"], suika ["セキュリティホール"]
+line 20 (katakana): mecab ["インターナショナル", "マネジメント", "グループ"], suika ["インターナショナル・マネジメント・グループ"]
+line 62 (katakana): mecab ["スティーブン", "・", "スト", "レンジ"], suika ["スティーブン・ストレンジ"]
+line 72 (katakana): mecab ["スポーツ", "・"], suika ["スポーツ・"]
+line 96 (katakana): mecab ["ホール", "ケーキ"], suika ["ホールケーキ"]
+line 98 (other): mecab ["閉社"], suika ["閉", "社"]
+line 116 (latin_digits_space): mecab [], suika [" ", " "]
+line 119 (katakana): mecab ["オープニング", "ラップ"], suika [" ", "オープニングラップ"]
+line 124 (katakana): mecab ["ハイブリッド"], suika ["ハイブリッドバス"]
+line 145 (latin_digits_space): mecab [], suika [" "]
+line 164 (katakana): mecab ["ヘビー", "ナイト"], suika ["ヘビーナイト"]
+line 167 (other): mecab ["試読", "も", "でき"], suika ["試", "読も", "で", "き"]
+line 169 (latin_digits_space): mecab [], suika [" ", " "]
+line 205 (katakana): mecab ["ユーザー", "サポート"], suika ["ユーザーサポート"]
+line 210 (katakana): mecab ["オーダー", "ミス"], suika ["オーダーミス"]
+line 213 (katakana): mecab ["カリスマ", "バイヤー"], suika ["カリスマバイヤー"]
+line 222 (katakana): mecab ["ワールド", "シリーズ"], suika ["ワールドシリーズ"]
+line 241 (katakana): mecab ["ハーフ"], suika ["ハーフドリア"]
+line 247 (katakana): mecab ["ロバート", "コットン"], suika ["ロバート・コットン"]

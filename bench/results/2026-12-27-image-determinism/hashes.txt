@@ -1,0 +1,13 @@
+git_commit: e961c90be5c59c290cc6e37b86949b47ba00954c
+date_utc: 2026-12-27T22:40:33Z
+mac_ruby: ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin27]
+linux_image: ruby@sha256:99bc83f8c9df265e93b92afda71c3a01af9e826b51208383c48619c1e57ef109 (ruby:3.4-slim, linux/arm64)
+linux_ruby: ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [aarch64-linux]
+
+# SHA-256 of the image, by where it was compiled and with which options
+mac   default(glibc)  source=SOURCE_DIR  1b321018bc43d67ac759ebf0dab8373e77ffe9b1371f6dbef5745251fb166500
+mac   default(glibc)  source=renamed copy  1b321018bc43d67ac759ebf0dab8373e77ffe9b1371f6dbef5745251fb166500
+linux default(glibc)  source=SOURCE_DIR  1b321018bc43d67ac759ebf0dab8373e77ffe9b1371f6dbef5745251fb166500
+mac   --iconv=macos  source=SOURCE_DIR  39dff9b41090c0f81cd6f86e2b4ad40dabe5cb0e53a9882e8a6fe3e3bb5e7238
+mac   --iconv=macos  source=renamed copy  39dff9b41090c0f81cd6f86e2b4ad40dabe5cb0e53a9882e8a6fe3e3bb5e7238
+linux --iconv=macos  source=SOURCE_DIR  39dff9b41090c0f81cd6f86e2b4ad40dabe5cb0e53a9882e8a6fe3e3bb5e7238

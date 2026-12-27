@@ -1,0 +1,4 @@
+$ RUBY ./script/compile.rb SOURCE_DIR WORK/mac.k [--iconv=macos]
+$ cp -R SOURCE_DIR WORK/renamed && RUBY ./script/compile.rb WORK/renamed WORK/mac2.k [--iconv=macos]
+$ docker run --rm -v "$PWD:/k:ro" -v "WORK:/out" ruby:3.4-slim ruby /k/script/compile.rb /k/SOURCE_DIR /out/linux.k [--iconv=macos]
+$ shasum -a 256 / sha256sum on each image
