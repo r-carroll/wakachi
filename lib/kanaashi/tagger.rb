@@ -58,6 +58,9 @@ module Kanaashi
       @n_prev = []    # best predecessor node index (-1 for BOS)
       @n_enext = []   # next node ending at the same position (MeCab enext)
       @n_unk = []     # true for unknown-word nodes
+      @n_rc = []      # right id, set when the node is connected (BOS: 0), so
+                      # the inner connect loop reads it without going through
+                      # n_tok and tok_right
       @ends = []      # head of the "ends at p" list, -1 if none
       @mblen = 0
     end
@@ -137,6 +140,7 @@ module Kanaashi
       n_prev = @n_prev
       n_enext = @n_enext
       n_unk = @n_unk
+      n_rc = @n_rc
       ends = @ends
       ends.fill(-1, 0, len + 1)
 
@@ -148,6 +152,7 @@ module Kanaashi
       n_prev[0] = -1
       n_enext[0] = -1
       n_unk[0] = false
+      n_rc[0] = 0
       ends[0] = 0
       count = 1
 
@@ -173,9 +178,7 @@ module Kanaashi
             best_l = -1
             l = ends[pos]
             while l >= 0
-              lt = n_tok[l]
-              rc = lt < 0 ? 0 : tok_right[lt]
-              c = n_cost[l] + matrix[rc + base] + wcost
+              c = n_cost[l] + matrix[n_rc[l] + base] + wcost
               if c < best
                 best = c
                 best_l = l
@@ -184,6 +187,7 @@ module Kanaashi
             end
             n_cost[k] = best
             n_prev[k] = best_l
+            n_rc[k] = tok_right[t]
             x = n_end[k]
             if x <= len
               n_enext[k] = ends[x]
@@ -202,9 +206,7 @@ module Kanaashi
       best_l = -1
       l = ends[p]
       while l >= 0
-        lt = n_tok[l]
-        rc = lt < 0 ? 0 : tok_right[lt]
-        c = n_cost[l] + matrix[rc]
+        c = n_cost[l] + matrix[n_rc[l]]
         if c < best
           best = c
           best_l = l
