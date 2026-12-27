@@ -1,0 +1,18 @@
+date_utc: 2026-12-27T19:50:43Z
+git_commit: 4fed85119a05cface6c194ce022261759bfb946c
+kernel: Linux 6.18.44-fc-v5796 x86_64
+os: Ubuntu 24.04.5 LTS
+cpu: Intel(R) Xeon(R) Processor @ 2.80GHz
+cpus: 4
+mem_total: 16473216 kB
+ruby: ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [x86_64-linux]
+ruby_yjit: ruby 4.1.0 (2026-12-25 revision 149c31e378) +YJIT +PRISM [x86_64-linux]
+ruby_zjit: ruby 4.1.0 (2026-12-25 revision 149c31e378) +ZJIT +PRISM [x86_64-linux]
+mecab: mecab of 0.996
+mecab_dict_index: /usr/lib/mecab/mecab-dict-index
+cxx: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+corpus_sha256: 9827ba2e7031dcece8355eaea130a7f88d54e2fe9d8f42a33d7c15b2d0cc5555
+fixtures_sha256: 6504259b877b96d891bd4d6499db82635b99d3d0d46d0d1c5bc178a2abd8b812
+golden_sha256: d01df454959d2fc40b4776227fc8eee6d30f81433873bc11aeab6a164e0172ff
+image_sha256_sorted: 7faebbf9f3079f96705fee268416a25063b2d39b9cdc0f552a785c4fcd894ca4
+image_sha256_readdir: 47dd418d5078efe83db1a8a8b849a502cb3ad7c62cec83faa1ea02ba74011769

@@ -1,0 +1,10 @@
+# warm page cache, seconds
+0.428
+0.422
+0.44
+0.437
+0.44
+# cold page cache (echo 3 > /proc/sys/vm/drop_caches before each), seconds
+0.441
+0.442
+0.481

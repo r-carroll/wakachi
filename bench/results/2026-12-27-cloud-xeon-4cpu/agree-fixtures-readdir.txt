@@ -1,0 +1,6 @@
+sentences: 65
+exact surface sequence: 65 (1.0000)
+exact surface + feature: 65 (1.0000)
+tokens: reference 505, kanaashi 505, same span 505
+segmentation: precision 1.0000 recall 1.0000 F1 1.0000
+aligned tokens: 505; POS1-4 1.0000, base form 1.0000, reading 1.0000

@@ -7,9 +7,23 @@ own repository; it starts here so the first pieces can be reviewed next to the p
 folder has no dependency on the rest of Hanashi (`git subtree split --prefix=kanaashi` lifts
 it out with its history).
 
-Status (27 Dec 2026): the plan's sessions through Sat 2 Jan and the unknown-word day (Sun 3
-Jan) are done and checked against MeCab. Measured results are in `bench/RESULTS.md`; every
-source, version and licence is in `provenance/SOURCES.md`.
+Status (27 Dec 2026), against the plan's session list:
+
+| Session | State |
+| --- | --- |
+| Mon 28 Dec, spec and oracle | Done: pinned IPADIC, MeCab oracle built from it, golden file for 65 invented sentences. No gem skeleton or CI yet |
+| Tue 29 – Thu 31 Dec, def files, lexicon, compact trie | Done |
+| Fri 1 Jan, matrix | Done |
+| Sat 2 Jan, lattice + Viterbi | Done, including MeCab's tie order |
+| Sun 3 Jan, unknown words | Done (INVOKE, GROUP, LENGTH, max-grouping-size, spaces) |
+| Mon 4 Jan, packed layout | Mostly: struct-of-arrays lattice, packed token arrays, reused buffers, `Marshal` image. Features are still one String each |
+| Tue 5 Jan, CLI + agreement harness | Done: `exe/kanaashi`, `script/agree.rb` |
+| Wed 6 Jan, correctness pass | Nothing left to fix on the sets tried |
+| Thu 7 Jan, throughput and memory | Done for MeCab and Kanaashi (interpreter, YJIT, ZJIT). No `natto` or Suika |
+| Fri 8 Jan, profiles | Not started |
+
+Measured results are in `bench/RESULTS.md`; every source, version and licence is in
+`provenance/SOURCES.md`.
 
 ## What works
 

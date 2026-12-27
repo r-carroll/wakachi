@@ -1,0 +1,17 @@
+$ /opt/ruby-4.1.0/bin/ruby ./script/compile.rb SOURCE_DIR WORK/ipadic.kanaashi
+$ /opt/ruby-4.1.0/bin/ruby ./script/compile.rb SOURCE_DIR WORK/ipadic-readdir.kanaashi --readdir
+$ /opt/ruby-4.1.0/bin/ruby -I./test -e Dir[ARGV[0] + "/test/test_*.rb"].sort.each { require _1 } .
+$ mecab -d ORACLE_DIR < CORPUS > WORK/ud-ja.mecab
+$ /opt/ruby-4.1.0/bin/ruby ./script/agree.rb WORK/ipadic.kanaashi ./test/fixtures/sentences.txt ./test/fixtures/golden.mecab --show 20
+$ /opt/ruby-4.1.0/bin/ruby ./script/agree.rb WORK/ipadic.kanaashi CORPUS WORK/ud-ja.mecab --show 20
+$ /opt/ruby-4.1.0/bin/ruby ./script/agree.rb WORK/ipadic-readdir.kanaashi ./test/fixtures/sentences.txt ./test/fixtures/golden.mecab --show 20
+$ /opt/ruby-4.1.0/bin/ruby ./script/agree.rb WORK/ipadic-readdir.kanaashi CORPUS WORK/ud-ja.mecab --show 20
+$ RUBY --yjit -e <time Kanaashi::Dictionary.load(IMAGE)>  # 5 warm, 3 cold
+$ /opt/ruby-4.1.0/bin/ruby ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ /opt/ruby-4.1.0/bin/ruby ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ /opt/ruby-4.1.0/bin/ruby ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ /opt/ruby-4.1.0/bin/ruby --yjit ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ /opt/ruby-4.1.0/bin/ruby --zjit ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ /opt/ruby-4.1.0/bin/ruby ./bench/memory.rb WORK/ipadic.kanaashi
+$ /opt/ruby-4.1.0/bin/ruby --yjit ./bench/memory.rb WORK/ipadic.kanaashi
+$ WORK/mecab_count ORACLE_DIR CORPUS

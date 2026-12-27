@@ -1,0 +1,37 @@
+char.def: 11 categories (0.0 s)
+matrix.def: 1316x1316 (1.47 s)
+  Noun.csv: 60477 rows
+  Verb.csv: 130750 rows
+  Noun.nai.csv: 42 rows
+  Auxil.csv: 199 rows
+  Symbol.csv: 208 rows
+  Noun.demonst.csv: 120 rows
+  Noun.place.csv: 72999 rows
+  Conjunction.csv: 171 rows
+  Noun.others.csv: 151 rows
+  Noun.proper.csv: 27327 rows
+  Prefix.csv: 221 rows
+  Noun.name.csv: 34202 rows
+  Adverb.csv: 3032 rows
+  Adnominal.csv: 135 rows
+  Noun.verbal.csv: 12146 rows
+  Noun.adjv.csv: 3328 rows
+  Noun.adverbal.csv: 795 rows
+  Others.csv: 2 rows
+  Noun.org.csv: 16668 rows
+  Filler.csv: 19 rows
+  Postp.csv: 146 rows
+  Interjection.csv: 252 rows
+  Adj.csv: 27210 rows
+  Suffix.csv: 1393 rows
+  Noun.number.csv: 42 rows
+  Postp-col.csv: 91 rows
+lexicon: 392126 rows, 392126 distinct features (2.52 s)
+index: 325871 distinct surfaces, 3564955 bytes (2.4 s)
+compile: 6.4 s
+lexicon tokens: 392126
+distinct surfaces: 325871
+unknown templates: 40
+matrix: 1316x1316
+image: /tmp/tmp.3na7WJ1TIx/ipadic-readdir.kanaashi 54148182 bytes
+compile + save: 6.8 s
