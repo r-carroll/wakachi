@@ -178,9 +178,26 @@ Self time by method. Text summaries: `profile-stackprof-{interpreter,yjit}.txt`.
 - `bench/profile.rb vernier …` writes a Firefox Profiler file for flamegraphs; not committed
   (size).
 
-### Before quoting these numbers
+### Plugged in (`results/2026-12-27-m4-air-ac/`)
 
-Rerun plugged in, with other apps closed. This run was on battery with apps open, and a
-fanless Air can throttle under sustained load. The passes here held steady within each run
-(see above), but that wasn't tested over longer runs.
+Rerun of `run_benchmarks.sh` on the same machine minutes later, on AC power (other apps
+still open). Same image hashes, same agreement, same allocation counts. Medians:
 
+| System | On battery | Plugged in | vs MeCab, plugged in |
+| --- | --- | --- | --- |
+| MeCab 0.996 (C++) | 0.042 s | 0.0387 s | 1× |
+| natto 1.2.0, YJIT | 0.311 s | 0.317 s | 8.2× slower |
+| Kanaashi, ZJIT | 0.406 s | 0.428 s | 11.1× slower |
+| Kanaashi, YJIT | 0.550 s | 0.570 s | 14.7× slower |
+| Kanaashi, interpreter (middle of 3) | 3.698 s | 3.890 s | 100× slower |
+| Suika 0.3.3, YJIT | 3.396 s | 3.388 s | 87.5× slower |
+| Suika 0.3.3, interpreter | 6.924 s | 6.853 s | 177× slower |
+
+- Power made no difference beyond run-to-run noise (Kanaashi 4–5% slower plugged in, Suika
+  and natto within 2%). MeCab's passes were steadier plugged in (all 0.0387–0.0388 s), so
+  the ratios against MeCab are larger here; the battery run's MeCab median was the noisy one.
+- The ratios between Ruby systems hold in both runs: Kanaashi ZJIT 1.3–1.35× natto's time,
+  YJIT 1.8×; Kanaashi 5.9–6.2× faster than Suika under YJIT.
+- One interpreter run (3.715 s) was quiet, the other two noisy (passes up to 4.58 s).
+- For CFP figures: quote ratios between Ruby systems, which held, and give the
+  ratio against MeCab as a range (about 10–15× with a JIT on this machine).

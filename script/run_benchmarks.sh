@@ -63,6 +63,7 @@ echo "oracle_iconv: $ICONV" >> "$OUT/machine.txt"
 
 run "$RUBY" "$HERE/script/compile.rb" "$SRC" "$IMAGE" --iconv=$ICONV > "$OUT/compile-sorted.txt"
 run "$RUBY" "$HERE/script/compile.rb" "$SRC" "$IMAGE_RD" --readdir --iconv=$ICONV > "$OUT/compile-readdir.txt"
+for f in "$OUT"/compile-*.txt; do sed "s#$WORK/#WORK/#g" "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
 echo "image_sha256_sorted: $(sha256 "$IMAGE")" >> "$OUT/machine.txt"
 echo "image_sha256_readdir: $(sha256 "$IMAGE_RD")" >> "$OUT/machine.txt"
 

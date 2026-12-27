@@ -1,0 +1,21 @@
+date_utc: 2026-12-27T22:26:41Z
+git_commit: 891d678e38ff792899a890ae7d5b1922964a0cad
+kernel: Darwin 27.0.0 arm64
+os: macOS 27.0.1 (26A434)
+cpu: Apple M4 (4 performance + 6 efficiency cores)
+cpus: 10
+mem_total: 25165824 kB
+power: AC Power
+low_power_mode: 0
+ruby: ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin27]
+ruby_yjit: ruby 4.1.0 (2026-12-25 revision 149c31e378) +YJIT +PRISM [arm64-darwin27]
+ruby_zjit: ruby 4.1.0 (2026-12-25 revision 149c31e378) +ZJIT +PRISM [arm64-darwin27]
+mecab: mecab of 0.996
+mecab_dict_index: /opt/homebrew/Cellar/mecab/0.996/libexec/mecab/mecab-dict-index
+cxx: Apple clang version 21.0.0 (clang-2100.4.1.1)
+corpus_sha256: 9827ba2e7031dcece8355eaea130a7f88d54e2fe9d8f42a33d7c15b2d0cc5555
+fixtures_sha256: 6504259b877b96d891bd4d6499db82635b99d3d0d46d0d1c5bc178a2abd8b812
+golden_sha256: d01df454959d2fc40b4776227fc8eee6d30f81433873bc11aeab6a164e0172ff
+oracle_iconv: macos
+image_sha256_sorted: 39dff9b41090c0f81cd6f86e2b4ad40dabe5cb0e53a9882e8a6fe3e3bb5e7238
+image_sha256_readdir: 5b5873b63f1b4d5233f7ef4ee51fc5948eaf00bc4208be5e263d27cdfcc1c8c5
