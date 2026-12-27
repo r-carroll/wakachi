@@ -1,0 +1,4 @@
+; toy dictionary for unit tests (invented ids and costs)
+cost-factor = 800
+bos-feature = BOS/EOS,*,*,*,*,*,*,*,*
+config-charset = UTF-8

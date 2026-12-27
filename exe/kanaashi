@@ -1,0 +1,33 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# kanaashi tokenize -d IMAGE [FILE...]   MeCab-style output, one sentence per line
+# kanaashi dict-compile SOURCE_DIR IMAGE   compile a MeCab source dictionary
+# kanaashi dict-info IMAGE                 sizes, like `mecab -D`
+require_relative "../lib/kanaashi"
+
+cmd = ARGV.shift
+case cmd
+when "tokenize"
+  i = ARGV.index("-d") or abort "kanaashi tokenize -d IMAGE [FILE...]"
+  image = ARGV.delete_at(i + 1)
+  ARGV.delete_at(i)
+  tagger = Kanaashi::Tagger.new(Kanaashi::Dictionary.load(image))
+  $stdout.sync = false
+  ARGF.set_encoding(Encoding::UTF_8)
+  ARGF.each_line { |line| $stdout.write(tagger.parse(line.chomp)) }
+when "dict-compile"
+  src, out = ARGV
+  abort "kanaashi dict-compile SOURCE_DIR IMAGE" unless src && out
+  Kanaashi::Compiler.compile(src, log: $stderr).save(out)
+when "dict-info"
+  dic = Kanaashi::Dictionary.load(ARGV.fetch(0))
+  puts "lexicon tokens:\t#{dic.lex_tokens}"
+  puts "surfaces:\t#{dic.surfaces_count}"
+  puts "left size:\t#{dic.lsize}"
+  puts "right size:\t#{dic.rsize}"
+  puts "categories:\t#{dic.categories.map(&:first).join(" ")}"
+  dic.meta.each { |k, v| puts "#{k}:\t#{v.is_a?(Array) ? v.join(" ") : v}" }
+else
+  abort "usage: kanaashi tokenize -d IMAGE [FILE...] | dict-compile SOURCE_DIR IMAGE | dict-info IMAGE"
+end
