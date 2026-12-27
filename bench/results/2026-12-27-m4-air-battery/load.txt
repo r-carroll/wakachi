@@ -1,0 +1,6 @@
+# warm page cache, seconds
+0.174
+0.163
+0.157
+0.163
+0.17

@@ -1,8 +1,10 @@
 # Results
 
-Numbers only, from one recorded run. Raw outputs, the machine, versions, hashes and every
-command are in `results/2026-12-27-cloud-xeon-4cpu/`; inputs and licences are in
-`../provenance/SOURCES.md`. Code: commit `4fed851` (recorded in `machine.txt`).
+Numbers only, from two recorded runs: a shared cloud VM (the sections below) and a MacBook
+Air M4 ([second run](#second-run-macbook-air-m4)). Raw outputs, the machine, versions, hashes
+and every command are in `results/2026-12-27-cloud-xeon-4cpu/` and
+`results/2026-12-27-m4-air-battery/`; inputs and licences are in `../provenance/SOURCES.md`.
+Code: commit `4fed851` for the first run (recorded in `machine.txt`).
 
 ## Machine and inputs
 
@@ -29,7 +31,9 @@ order of homograph tokens in the dictionary, and MeCab's `mecab-dict-index` read
 files in `readdir()` order, which depends on the file system. Compiling with
 `--readdir` on the same directory reproduces MeCab's choice. Kanaashi keeps sorted order as
 the default so an image is the same on every machine (two compiles gave the same SHA-256,
-`7faebbf9…894ca4`).
+`7faebbf9…894ca4`). Correction from the second run: that held only for the same source
+folder name, because the image recorded the folder's name. It now records a SHA-256 of the
+input files instead, and a test checks that a renamed folder gives identical bytes.
 
 Before matching, 8 of 9,100 sentences differed because of one character: Ruby's EUC-JP
 converter maps A1 BD to U+2014 EM DASH, glibc `iconv` (used by `mecab-dict-index`) maps it to
@@ -83,3 +87,100 @@ YJIT does not change RSS noticeably here (112.2 MB vs 112.0 MB after load).
   here and the machines differ. The cost is RSS: 392,126 feature strings stay as Ruby
   objects. Every feature row in IPADIC is distinct (it carries the base form and reading),
   so interning saves nothing; packing features into one string would be the next RSS step.
+
+## Second run: MacBook Air M4
+
+Same corpus, dictionary source and protocol as above, plus `natto`, Suika and profiles.
+Raw files: `results/2026-12-27-m4-air-battery/`.
+
+| | |
+| --- | --- |
+| Machine | MacBook Air (Mac16,13), Apple M4 (4 performance + 6 efficiency cores), 24 GB, macOS 27.0.1. **On battery** (35–37%), Low Power Mode off, fanless. Other apps open |
+| Ruby | 4.1.0 (2026-12-25, revision 149c31e378), rbenv/ruby-build with `--enable-yjit --enable-zjit`, Rust 1.89 |
+| MeCab | 0.996 (Homebrew), C++ API through `bench/mecab/mecab_count.cpp`, Apple clang 21 `-O2` |
+| Gems | natto 1.2.0 (ffi 1.17.4), suika 0.3.3 (dartsclone 0.3.3), stackprof 0.2.28, vernier 1.13.1 |
+| Oracle | `mecab-dict-index` from the pinned tarball (392,126 entries); its `iconv` maps EUC-JP A1 BD to U+2014 (see below) |
+
+### Agreement
+
+Same result as the first run: 9,100/9,100 identical surfaces; with features 9,099 in sorted
+CSV order (the one exact-cost tie) and 9,100 in `readdir` order; fixtures 65/65.
+
+Getting there needed one fix. macOS `iconv`, which Homebrew's `mecab-dict-index` uses, maps
+EUC-JP A1 BD to U+2014 EM DASH, like Ruby's converter and unlike glibc (U+2015). The compiler
+hard-coded glibc's choice, so on a Mac the first attempt gave 9,092/9,100: the same 8
+sentences as the first run's iconv note, the other way round (`HA—FX16` and others). The
+compiler now takes `iconv: :glibc | :macos` (`script/compile.rb --iconv=macos`), default
+glibc, and `run_benchmarks.sh` asks the oracle which dash it holds and compiles to match
+(`oracle_iconv` in `machine.txt`). So the MeCab "truth" for this character depends on the
+platform MeCab's dictionary was built on.
+
+### Speed (median of 5 passes)
+
+| System | Corpus time | Chars/s | Tokens/s (MeCab count) | Sentences/s | vs MeCab |
+| --- | --- | --- | --- | --- | --- |
+| MeCab 0.996 (C++) | 0.042 s | 8,701,588 | 5,098,341 | 215,640 | 1× |
+| natto 1.2.0 (FFI to libmecab), YJIT | 0.311 s | 1,180,730 | 691,801 | 29,260 | 7.4× slower |
+| Kanaashi, ZJIT | 0.406 s | 904,451 | 529,926 | 22,414 | 9.6× slower |
+| Kanaashi, YJIT | 0.550 s | 667,649 | 391,182 | 16,545 | 13.0× slower |
+| Kanaashi, interpreter | 3.698 s | 99,299 | 58,180 | 2,461 | 87.6× slower |
+| Suika 0.3.3, YJIT | 3.396 s | 108,129 | 63,354 | 2,680 | 80.5× slower |
+| Suika 0.3.3, interpreter | 6.924 s | 53,034 | 31,073 | 1,314 | 164× slower |
+
+- Kanaashi with ZJIT is 1.3× natto's time; with YJIT 1.8×. natto calls C++ MeCab but
+  builds a Ruby node object per token through FFI, which costs it 7.4× over plain MeCab.
+- Kanaashi is 6.2× faster than Suika under YJIT (8.4× with ZJIT) and gives MeCab's output;
+  Suika matches MeCab's surfaces on 8,325 of 9,100 sentences (91.5%) and gives 214,747 tokens.
+  548 of the 775 differing sentences involve katakana runs that Suika keeps as one token
+  (セキュリティホール, セントラル・リーグ) where MeCab splits them. Not investigated further.
+- The JITs gain more here than on the Xeon: YJIT is 6.7× the interpreter (3.5× there),
+  ZJIT 9.1× (4.4× there). The M4 is 3.3× faster than the Xeon on YJIT, 3.6× on ZJIT, 4.5× on
+  MeCab, and 1.7× on the interpreter.
+- MeCab's corpus pass is only about 40 ms, so its passes vary by up to 15% (0.0415–0.0486 s);
+  an earlier run of the same binary in this session gave a 0.0378 s median. Ratios against
+  MeCab carry that noise (YJIT: 13.0× here, 14.6× against the earlier median).
+- Kanaashi's three interpreter runs: medians 3.658, 3.698, 3.809 s; the middle one is shown.
+  JIT passes stayed within 7%.
+
+### Load and memory
+
+| | Kanaashi | MeCab | natto | Suika |
+| --- | --- | --- | --- | --- |
+| Compile from source | 2.1 s, image 54.1 MB | not timed | — | ships its own dictionary |
+| Load | 0.163 s (median of 5 fresh processes, warm cache) | 0.014 s | 0.050 s | 1.26 s (YJIT), 1.19 s (interpreter), including `require` |
+| RSS after load + GC | 152 MB | — | 22.9 MB | 775 MB |
+| Peak RSS over the corpus | 153–155 MB | 24.7 MB | not comparable* | 885 MB* |
+
+\* `bench/others.rb` keeps MeCab's output for the agreement check in memory, so its peak
+includes that; compare RSS after load instead. RSS is counted by macOS (`ps`, `getrusage`),
+which differs from Linux's VmRSS; compare within one OS. Allocations per sentence are
+unchanged: 0 for `count_tokens`; 13 / 49 / 253 objects for `tokenize`.
+
+### Profiles (`bench/profile.rb`, stackprof wall mode, 200 µs, 3 corpus passes)
+
+Self time by method. Text summaries: `profile-stackprof-{interpreter,yjit}.txt`.
+
+| Method | Interpreter | YJIT |
+| --- | --- | --- |
+| `Tagger#run` (Viterbi: connect each new node to the nodes ending before it) | 39.4% | 56.9% |
+| `Dictionary#each_prefix` (sorted-array trie walk) | 45.3% | 30.3% |
+| `Tagger#add_node` | 3.9% | 6.8% |
+| `Tagger#lookup` | 3.5% | 3.8% |
+| `Tagger#char_info` | 2.6% | 1.2% |
+| GC | 0% | 0% |
+
+- With a JIT, the connection loop is the largest cost, not the trie. In the interpreter
+  profile its hottest line is the cost sum `n_cost[l] + matrix[rc + base] + wcost` (10.0%).
+- Line-level numbers under YJIT are skewed: 26.6% lands on `ends[x] = k`, a store after the
+  inner loop, which takes 0.8% in the interpreter. YJIT reports 0 side exits on this
+  workload; the samples belong to the inner loop, whose compiled code doesn't update the
+  saved line number. Use method-level numbers with YJIT, and the interpreter for lines.
+- `bench/profile.rb vernier …` writes a Firefox Profiler file for flamegraphs; not committed
+  (size).
+
+### Before quoting these numbers
+
+Rerun plugged in, with other apps closed. This run was on battery with apps open, and a
+fanless Air can throttle under sustained load. The passes here held steady within each run
+(see above), but that wasn't tested over longer runs.
+

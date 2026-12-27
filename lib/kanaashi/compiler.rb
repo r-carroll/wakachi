@@ -15,8 +15,9 @@ module Kanaashi
   # - Costs must fit a signed 16-bit integer (MeCab stores them in a short).
   # - Rows are stable-sorted by surface bytes (UTF-8), like std::stable_sort
   #   with pair_1st_cmp. Homographs therefore keep file order, then line order.
-  # - Text is converted to UTF-8 the way glibc iconv converts it (see
-  #   read_text): one character differs from Ruby's own EUC-JP table.
+  # - Text is converted to UTF-8 the way iconv converts it (see read_text):
+  #   one character differs between Ruby's EUC-JP table, glibc and macOS.
+  #   iconv: :glibc (default, Linux MeCab) or :macos (Homebrew MeCab).
   # - File order: MeCab takes *.csv files in readdir() order, which depends on
   #   the file system. Kanaashi sorts file names by default so a build is the
   #   same on every machine. Pass file_order: :readdir to copy MeCab exactly.
@@ -27,13 +28,17 @@ module Kanaashi
   class Compiler
     INT16 = (-32_768..32_767)
 
-    def self.compile(dir, charset: nil, file_order: :sorted, log: nil)
-      new(dir, charset: charset, file_order: file_order, log: log).compile
+    ICONV_DASH = { glibc: "\u2015", macos: "\u2014" }.freeze
+
+    def self.compile(dir, charset: nil, file_order: :sorted, iconv: :glibc, log: nil)
+      new(dir, charset: charset, file_order: file_order, iconv: iconv, log: log).compile
     end
 
-    def initialize(dir, charset:, file_order:, log:)
+    def initialize(dir, charset:, file_order:, iconv:, log:)
       @dir = dir
       @file_order = file_order
+      @iconv = iconv
+      @dash = ICONV_DASH.fetch(iconv) { raise ArgumentError, "iconv must be :glibc or :macos, got #{iconv.inspect}" }
       @log = log
       @dicrc = parse_dicrc(File.join(dir, "dicrc"))
       @charset = charset || @dicrc.fetch("config-charset", "UTF-8")
@@ -162,9 +167,12 @@ module Kanaashi
         bos_feature: @dicrc.fetch("bos-feature").freeze,
         max_grouping_size: Integer(@dicrc.fetch("max-grouping-size", "0"), 10).then { |v| v.zero? ? 24 : v },
         meta: {
-          "source_dir" => File.basename(File.expand_path(@dir)),
+          # The content of the inputs, not their path, so the same source
+          # gives the same image bytes wherever it is unpacked.
+          "source_sha256" => source_sha256,
           "charset" => @charset,
           "file_order" => @file_order.to_s,
+          "iconv" => @iconv.to_s,
           "csv_files" => csv_files.map { |p| File.basename(p) }
         }.freeze
       )
@@ -188,13 +196,21 @@ module Kanaashi
 
     def read_text(name)
       text = File.read(File.join(@dir, name), mode: "rb").force_encoding(@charset).encode("UTF-8")
-      # Ruby's EUC-JP converter maps JIS 0x213D (EUC-JP A1 BD) to U+2014 EM
-      # DASH; glibc iconv, which mecab-dict-index uses, maps it to U+2015
-      # HORIZONTAL BAR. In IPADIC 2.7.0-20070801 this is the only character
-      # the two converters disagree on (32 places in 4 CSV files). Follow
-      # iconv so the lexicon matches a MeCab-built sys.dic.
-      text.tr!("\u2014", "\u2015") if Encoding.find(@charset) == Encoding::EUC_JP
+      # JIS 0x213D (EUC-JP A1 BD): Ruby's converter and macOS iconv give
+      # U+2014 EM DASH; glibc iconv gives U+2015 HORIZONTAL BAR. mecab-dict-index
+      # uses the system iconv, so a sys.dic differs by platform. In IPADIC
+      # 2.7.0-20070801 this is the only character in question (32 places in 4
+      # CSV files). Follow the iconv the oracle was built with.
+      text.tr!("\u2014", @dash) if Encoding.find(@charset) == Encoding::EUC_JP && @dash != "\u2014"
       text
+    end
+
+    # SHA-256 over every input file, by name, in sorted name order.
+    def source_sha256
+      names = %w[char.def dicrc matrix.def unk.def] + csv_files.map { |p| File.basename(p) }
+      digest = Digest::SHA256.new
+      names.sort.each { |n| digest << n << "\0" << File.binread(File.join(@dir, n)) << "\0" }
+      digest.hexdigest
     end
 
     def parse_dicrc(path)

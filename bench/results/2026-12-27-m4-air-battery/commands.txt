@@ -1,0 +1,30 @@
+$ RUBY ./script/compile.rb SOURCE_DIR WORK/ipadic.kanaashi --iconv=macos
+$ RUBY ./script/compile.rb SOURCE_DIR WORK/ipadic-readdir.kanaashi --readdir --iconv=macos
+$ RUBY -I./test -e Dir[ARGV[0] + "/test/test_*.rb"].sort.each { require _1 } .
+$ mecab -d ORACLE_DIR < CORPUS > WORK/ud-ja.mecab
+$ RUBY ./script/agree.rb WORK/ipadic.kanaashi ./test/fixtures/sentences.txt ./test/fixtures/golden.mecab --show 20
+$ RUBY ./script/agree.rb WORK/ipadic.kanaashi CORPUS WORK/ud-ja.mecab --show 20
+$ RUBY ./script/agree.rb WORK/ipadic-readdir.kanaashi ./test/fixtures/sentences.txt ./test/fixtures/golden.mecab --show 20
+$ RUBY ./script/agree.rb WORK/ipadic-readdir.kanaashi CORPUS WORK/ud-ja.mecab --show 20
+$ RUBY --yjit -e <time Kanaashi::Dictionary.load(IMAGE)>  # 5 warm, 3 cold
+$ RUBY ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ RUBY ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ RUBY ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ RUBY --yjit ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ RUBY --zjit ./bench/throughput.rb WORK/ipadic.kanaashi CORPUS 215150
+$ RUBY ./bench/memory.rb WORK/ipadic.kanaashi
+$ RUBY --yjit ./bench/memory.rb WORK/ipadic.kanaashi
+$ WORK/mecab_count ORACLE_DIR CORPUS
+$ RUBY --yjit ./bench/others.rb natto ORACLE_DIR CORPUS WORK/ud-ja.mecab
+$ RUBY --yjit ./bench/others.rb suika ORACLE_DIR CORPUS WORK/ud-ja.mecab
+$ RUBY ./bench/others.rb suika ORACLE_DIR CORPUS WORK/ud-ja.mecab
+# added after run_benchmarks.sh: natto/Suika rerun with rss_kb_after_load_and_gc, then profiles
+$ RUBY --yjit ./bench/others.rb natto ORACLE_DIR CORPUS WORK/ud-ja.mecab
+$ RUBY --yjit ./bench/others.rb suika ORACLE_DIR CORPUS WORK/ud-ja.mecab
+$ RUBY ./bench/others.rb suika ORACLE_DIR CORPUS WORK/ud-ja.mecab
+$ RUBY ./script/compile.rb SOURCE_DIR WORK/mac.kanaashi --iconv=macos
+$ RUBY ./bench/profile.rb stackprof WORK/mac.kanaashi CORPUS WORK/stackprof-interpreter.dump 3
+$ stackprof WORK/stackprof-interpreter.dump --text --limit 15
+$ RUBY --yjit ./bench/profile.rb stackprof WORK/mac.kanaashi CORPUS WORK/stackprof-yjit.dump 3
+$ stackprof WORK/stackprof-yjit.dump --text --limit 15
+$ RUBY --yjit ./bench/profile.rb vernier WORK/mac.kanaashi CORPUS WORK/vernier-yjit.json 3

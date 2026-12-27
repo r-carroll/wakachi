@@ -3,19 +3,18 @@
 # RSS after require + load, and objects allocated per sentence.
 # Usage: ruby [--yjit] bench/memory.rb IMAGE
 require "json"
+require_relative "rss"
 
-def status(key) = File.read("/proc/self/status")[/#{key}:\s+(\d+)/, 1].to_i
-
-rss_start = status("VmRSS")
+rss_start = RSS.current_kb
 require_relative "../lib/kanaashi"
 GC.start
-rss_required = status("VmRSS")
+rss_required = RSS.current_kb
 t = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 tagger = Kanaashi::Tagger.new(Kanaashi::Dictionary.load(ARGV[0]))
 load_s = Process.clock_gettime(Process::CLOCK_MONOTONIC) - t
 GC.start
-rss_loaded = status("VmRSS")
-hwm_loaded = status("VmHWM")
+rss_loaded = RSS.current_kb
+hwm_loaded = RSS.peak_kb
 
 # Invented sentences: about 10, 40 and 200 characters.
 short = "昨日 Zoom で話した。"

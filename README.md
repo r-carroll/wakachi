@@ -19,8 +19,8 @@ Status (27 Dec 2026), against the plan's session list:
 | Mon 4 Jan, packed layout | Mostly: struct-of-arrays lattice, packed token arrays, reused buffers, `Marshal` image. Features are still one String each |
 | Tue 5 Jan, CLI + agreement harness | Done: `exe/kanaashi`, `script/agree.rb` |
 | Wed 6 Jan, correctness pass | Nothing left to fix on the sets tried |
-| Thu 7 Jan, throughput and memory | Done for MeCab and Kanaashi (interpreter, YJIT, ZJIT). No `natto` or Suika |
-| Fri 8 Jan, profiles | Not started |
+| Thu 7 Jan, throughput and memory | Done: MeCab, `natto`, Suika and Kanaashi (interpreter, YJIT, ZJIT), on the cloud VM and a MacBook Air M4 (on battery; rerun plugged in before quoting) |
+| Fri 8 Jan, profiles | First pass: stackprof by method, interpreter and YJIT (`bench/profile.rb`). With YJIT the Viterbi connection loop is 57%, the trie 30%. No flamegraph committed |
 
 Measured results are in `bench/RESULTS.md`; every source, version and licence is in
 `provenance/SOURCES.md`.
@@ -44,7 +44,7 @@ double-array (Option B) stretch branch, gem packaging, CI.
 
 ```sh
 script/fetch_ipadic.sh vendor-dic                      # download + SHA-256 check
-ruby script/compile.rb vendor-dic/mecab-ipadic-2.7.0-20070801 ipadic.kanaashi
+ruby script/compile.rb vendor-dic/mecab-ipadic-2.7.0-20070801 ipadic.kanaashi   # add --iconv=macos to match Homebrew MeCab
 echo すもももももももものうち | ruby exe/kanaashi tokenize -d ipadic.kanaashi
 KANAASHI_IMAGE=ipadic.kanaashi ruby -Itest -e 'Dir["test/test_*.rb"].each { require_relative _1 }'
 ```

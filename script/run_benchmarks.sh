@@ -14,39 +14,57 @@ WORK="$(mktemp -d)"
 mkdir -p "$OUT"
 IMAGE="$WORK/ipadic.kanaashi"
 IMAGE_RD="$WORK/ipadic-readdir.kanaashi"
+CXX="${CXX:-c++}"
+OS="$(uname -s)"
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 
 {
   echo "date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "git_commit: $(git -C "$HERE" rev-parse HEAD)$(git -C "$HERE" diff --quiet -- . || echo ' (dirty)')"
   echo "kernel: $(uname -srm)"
-  echo "os: $(. /etc/os-release && echo "$PRETTY_NAME")"
-  echo "cpu: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //')"
-  echo "cpus: $(nproc)"
-  echo "mem_total: $(grep MemTotal /proc/meminfo | awk '{print $2" kB"}')"
+  if [ "$OS" = Darwin ]; then
+    echo "os: macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
+    echo "cpu: $(sysctl -n machdep.cpu.brand_string) ($(sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || echo ?) performance + $(sysctl -n hw.perflevel1.physicalcpu 2>/dev/null || echo ?) efficiency cores)"
+    echo "cpus: $(sysctl -n hw.ncpu)"
+    echo "mem_total: $(( $(sysctl -n hw.memsize) / 1024 )) kB"
+    echo "power: $(pmset -g batt | head -1 | sed "s/Now drawing from //; s/'//g")"
+    echo "low_power_mode: $(pmset -g | awk '/lowpowermode/ {print $2}')"
+  else
+    echo "os: $(. /etc/os-release && echo "$PRETTY_NAME")"
+    echo "cpu: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //')"
+    echo "cpus: $(nproc)"
+    echo "mem_total: $(grep MemTotal /proc/meminfo | awk '{print $2" kB"}')"
+  fi
   echo "ruby: $("$RUBY" -v)"
   echo "ruby_yjit: $("$RUBY" --yjit -v)"
   echo "ruby_zjit: $("$RUBY" --zjit -v 2>&1 || echo unavailable)"
   echo "mecab: $(mecab -v)"
   echo "mecab_dict_index: $(mecab-config --libexecdir)/mecab-dict-index"
-  echo "cxx: $(g++ --version | head -1)"
-  echo "corpus_sha256: $(sha256sum "$CORPUS" | cut -d' ' -f1)"
-  echo "fixtures_sha256: $(sha256sum "$HERE/test/fixtures/sentences.txt" | cut -d' ' -f1)"
-  echo "golden_sha256: $(sha256sum "$HERE/test/fixtures/golden.mecab" | cut -d' ' -f1)"
+  echo "cxx: $("$CXX" --version | head -1)"
+  echo "corpus_sha256: $(sha256 "$CORPUS")"
+  echo "fixtures_sha256: $(sha256 "$HERE/test/fixtures/sentences.txt")"
+  echo "golden_sha256: $(sha256 "$HERE/test/fixtures/golden.mecab")"
 } > "$OUT/machine.txt"
 
 # commands.txt names the inputs instead of this machine's paths
 run() {
   local c="$*"
-  c="${c//$WORK/WORK}"; c="${c//$SRC/SOURCE_DIR}"; c="${c//$ORACLE/ORACLE_DIR}"; c="${c//$CORPUS/CORPUS}"; c="${c//$HERE/.}"
+  c="${c//$RUBY/RUBY}"; c="${c//$WORK/WORK}"; c="${c//$SRC/SOURCE_DIR}"; c="${c//$ORACLE/ORACLE_DIR}"; c="${c//$CORPUS/CORPUS}"; c="${c//$HERE/.}"
   echo "\$ $c" >> "$OUT/commands.txt"
   "$@"
 }
 : > "$OUT/commands.txt"
 
-run "$RUBY" "$HERE/script/compile.rb" "$SRC" "$IMAGE" > "$OUT/compile-sorted.txt"
-run "$RUBY" "$HERE/script/compile.rb" "$SRC" "$IMAGE_RD" --readdir > "$OUT/compile-readdir.txt"
-echo "image_sha256_sorted: $(sha256sum "$IMAGE" | cut -d' ' -f1)" >> "$OUT/machine.txt"
-echo "image_sha256_readdir: $(sha256sum "$IMAGE_RD" | cut -d' ' -f1)" >> "$OUT/machine.txt"
+# mecab-dict-index converts EUC-JP with the system iconv, which maps A1 BD to
+# U+2015 (glibc) or U+2014 (macOS). Ask the oracle which one it holds and
+# compile Kanaashi the same way, so both read identical entries.
+if printf '\xe2\x80\x94\n' | mecab -d "$ORACLE" | head -1 | grep -q $'\t記号,一般'; then ICONV=macos; else ICONV=glibc; fi
+echo "oracle_iconv: $ICONV" >> "$OUT/machine.txt"
+
+run "$RUBY" "$HERE/script/compile.rb" "$SRC" "$IMAGE" --iconv=$ICONV > "$OUT/compile-sorted.txt"
+run "$RUBY" "$HERE/script/compile.rb" "$SRC" "$IMAGE_RD" --readdir --iconv=$ICONV > "$OUT/compile-readdir.txt"
+echo "image_sha256_sorted: $(sha256 "$IMAGE")" >> "$OUT/machine.txt"
+echo "image_sha256_readdir: $(sha256 "$IMAGE_RD")" >> "$OUT/machine.txt"
 
 KANAASHI_IMAGE="$IMAGE" run "$RUBY" -I"$HERE/test" -e 'Dir[ARGV[0] + "/test/test_*.rb"].sort.each { require _1 }' "$HERE" > "$OUT/tests.txt" 2>&1
 
@@ -65,7 +83,10 @@ REF_TOKENS="$(grep -cv '^EOS$' "$WORK/ud-ja.mecab")"
   echo "# warm page cache, seconds"
   echo '$ RUBY --yjit -e <time Kanaashi::Dictionary.load(IMAGE)>  # 5 warm, 3 cold' >> "$OUT/commands.txt"
   for i in 1 2 3 4 5; do "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Kanaashi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/kanaashi.rb" "$IMAGE"; done
-  if [ -w /proc/sys/vm/drop_caches ]; then
+  if [ "$OS" = Darwin ] && [ "$(id -u)" = 0 ]; then
+    echo "# cold page cache (purge before each), seconds"
+    for i in 1 2 3; do sync; purge; "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Kanaashi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/kanaashi.rb" "$IMAGE"; done
+  elif [ -w /proc/sys/vm/drop_caches ]; then
     echo "# cold page cache (echo 3 > /proc/sys/vm/drop_caches before each), seconds"
     for i in 1 2 3; do sync; echo 3 > /proc/sys/vm/drop_caches; "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Kanaashi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/kanaashi.rb" "$IMAGE"; done
   fi
@@ -83,8 +104,17 @@ fi
 run "$RUBY" "$HERE/bench/memory.rb" "$IMAGE" > "$OUT/memory-interpreter.json"
 run "$RUBY" --yjit "$HERE/bench/memory.rb" "$IMAGE" > "$OUT/memory-yjit.json"
 
-g++ -O2 -o "$WORK/mecab_count" "$HERE/bench/mecab/mecab_count.cpp" $(mecab-config --libs)
+"$CXX" -O2 -o "$WORK/mecab_count" "$HERE/bench/mecab/mecab_count.cpp" $(mecab-config --cflags --libs) 2>/dev/null
 run "$WORK/mecab_count" "$ORACLE" "$CORPUS" > "$OUT/throughput-mecab.json"
+
+# The other Ruby options, if their gems are installed for RUBY.
+if "$RUBY" -e 'require "natto"' 2>/dev/null; then
+  run "$RUBY" --yjit "$HERE/bench/others.rb" natto "$ORACLE" "$CORPUS" "$WORK/ud-ja.mecab" > "$OUT/throughput-natto-yjit.json"
+fi
+if "$RUBY" -e 'require "suika"' 2>/dev/null; then
+  run "$RUBY" --yjit "$HERE/bench/others.rb" suika "$ORACLE" "$CORPUS" "$WORK/ud-ja.mecab" > "$OUT/throughput-suika-yjit.json"
+  run "$RUBY" "$HERE/bench/others.rb" suika "$ORACLE" "$CORPUS" "$WORK/ud-ja.mecab" > "$OUT/throughput-suika-interpreter.json"
+fi
 
 rm -rf "$WORK"
 echo "wrote $OUT"

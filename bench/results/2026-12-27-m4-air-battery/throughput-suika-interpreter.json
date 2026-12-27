@@ -1,0 +1,24 @@
+{
+  "system": "suika",
+  "version": "suika 0.3.3",
+  "ruby": "ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin27]",
+  "jit": "interpreter",
+  "load_s": 1.192,
+  "sentences": 9100,
+  "same_surfaces_as_mecab": 8325,
+  "tokens": 214747,
+  "reference_tokens": 215150,
+  "pass_s": [
+    6.91,
+    6.918,
+    6.924,
+    6.939,
+    6.946
+  ],
+  "median_s": 6.924,
+  "min_s": 6.91,
+  "tokens_per_s_median": 31073,
+  "sentences_per_s_median": 1314,
+  "rss_kb_after_load_and_gc": 795664,
+  "vm_hwm_kb": 899712
+}

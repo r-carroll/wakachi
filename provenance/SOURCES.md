@@ -88,3 +88,14 @@ Ubuntu packages `mecab`, `mecab-ipadic-utf8`, `libmecab-dev`, `autoconf`, `bison
 `rustc-1.91`. No Ruby gems were installed: Kanaashi and its benchmarks use the standard
 library only. `natto`, Suika, `benchmark-ips`, `memory_profiler`, `stackprof` and `vernier`
 were not installed, so those comparisons and profiles are not in these results.
+
+## Second run: MacBook Air M4 (27 Dec 2026, `results/2026-12-27-m4-air-battery/`)
+
+| Item | Value |
+| --- | --- |
+| Ruby | 4.1.0 (revision 149c31e378), built by ruby-build 20261226 through rbenv with `RUBY_CONFIGURE_OPTS="--enable-yjit --enable-zjit"`, rustc 1.89.0 |
+| MeCab | Homebrew `mecab` 0.996; oracle built with its `mecab-dict-index` from the same pinned tarball (`mecab -D`: size 392126, left/right size 1316). Homebrew's own `mecab-ipadic` was not used |
+| iconv | macOS `iconv` maps EUC-JP A1 BD to U+2014, glibc to U+2015, so this oracle differs from the Linux one in 32 entries. Kanaashi was compiled with `--iconv=macos` to match |
+| Gems (Ruby 4.1.0) | `natto` 1.2.0 (BSD) with `ffi` 1.17.4 (BSD-3-Clause); `suika` 0.3.3 (BSD-3-Clause; bundles its own IPADIC) with `dartsclone` 0.3.3 (BSD-2-Clause); `stackprof` 0.2.28 (MIT); `vernier` 1.13.1 (MIT); licences as the gemspecs state them; `benchmark-ips` 2.15.1 and `memory_profiler` 1.1.0 (installed, not used yet). Benchmarks only; Kanaashi still uses the standard library only (`bench/rss.rb` uses Fiddle, a default gem, on macOS) |
+| Inputs | IPADIC tarball and corpus fetched with the scripts; both SHA-256 checks passed |
+

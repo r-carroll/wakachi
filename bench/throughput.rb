@@ -12,6 +12,7 @@
 # over-splits cannot inflate its own rate.
 require "json"
 require_relative "../lib/kanaashi"
+require_relative "rss"
 
 image, corpus, ref_tokens = ARGV
 ref_tokens = ref_tokens&.to_i
@@ -62,6 +63,6 @@ result = {
   "chars_per_s_median" => (chars / median).round,
   "tokens_per_s_median" => ((ref_tokens || tokens) / median).round,
   "sentences_per_s_median" => (sentences.size / median).round,
-  "vm_hwm_kb" => File.read("/proc/self/status")[/VmHWM:\s+(\d+)/, 1].to_i
+  "vm_hwm_kb" => RSS.peak_kb
 }
 puts JSON.pretty_generate(result)

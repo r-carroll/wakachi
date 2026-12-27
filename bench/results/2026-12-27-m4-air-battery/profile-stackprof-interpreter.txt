@@ -1,0 +1,21 @@
+==================================
+  Mode: wall(200)
+  Samples: 58760 (0.00% miss rate)
+  GC: 0 (0.00%)
+==================================
+     TOTAL    (pct)     SAMPLES    (pct)     FRAME
+     31440  (53.5%)       26590  (45.3%)     Kanaashi::Dictionary#each_prefix
+     58662  (99.8%)       23146  (39.4%)     Kanaashi::Tagger#run
+      2315   (3.9%)        2315   (3.9%)     Kanaashi::Tagger#add_node
+     35509  (60.4%)        2036   (3.5%)     Kanaashi::Tagger#lookup
+      1751   (3.0%)        1515   (2.6%)     Kanaashi::Tagger#char_info
+      1482   (2.5%)        1482   (2.5%)     String#getbyte
+      1187   (2.0%)        1187   (2.0%)     Integer#>>
+      1043   (1.8%)         297   (0.5%)     Kanaashi::Tagger#add_unknown
+        87   (0.1%)          87   (0.1%)     Integer#<<
+     58752 (100.0%)          77   (0.1%)     Kanaashi::Tagger#count_tokens
+         8   (0.0%)           8   (0.0%)     String#encoding
+         6   (0.0%)           6   (0.0%)     Array#fill
+     58758 (100.0%)           6   (0.0%)     Array#each
+        13   (0.0%)           5   (0.0%)     Kanaashi::Tagger#prepare
+         1   (0.0%)           1   (0.0%)     String#bytesize

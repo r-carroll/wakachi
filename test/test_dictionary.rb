@@ -52,4 +52,40 @@ class TestDictionary < Minitest::Test
       assert_raises(ArgumentError) { Kanaashi::Compiler.compile(d) }
     end
   end
+
+  def copy_toy(dir)
+    Dir.children(KanaashiTest::TOY_DIR).each { |f| File.write(File.join(dir, f), File.read(File.join(KanaashiTest::TOY_DIR, f))) }
+  end
+
+  def test_image_does_not_depend_on_source_path
+    Dir.mktmpdir do |d|
+      other = File.join(d, "somewhere-else")
+      Dir.mkdir(other)
+      copy_toy(other)
+      a = File.join(d, "a.kanaashi")
+      b = File.join(d, "b.kanaashi")
+      Kanaashi::Compiler.compile(KanaashiTest::TOY_DIR).save(a)
+      Kanaashi::Compiler.compile(other).save(b)
+      assert_equal File.binread(a), File.binread(b)
+    end
+  end
+
+  # EUC-JP A1 BD is U+2015 with glibc iconv and U+2014 with macOS iconv.
+  def test_iconv_choice_for_euc_jp_dash
+    Dir.mktmpdir do |d|
+      copy_toy(d)
+      File.write(File.join(d, "dash.csv"), "\u2014,2,2,3000,記号,一般,*,*,*,*,\u2014,\u2014,\u2014\n")
+      Dir.children(d).each do |f|
+        path = File.join(d, f)
+        text = File.read(path, encoding: "UTF-8").sub("config-charset = UTF-8", "config-charset = EUC-JP")
+        File.binwrite(path, text.encode("EUC-JP"))
+      end
+      { glibc: "\u2015", macos: "\u2014" }.each do |iconv, dash|
+        dic = Kanaashi::Compiler.compile(d, iconv: iconv)
+        assert_includes dic.features, "記号,一般,*,*,*,*,#{dash},#{dash},#{dash}", iconv.to_s
+        assert_equal iconv.to_s, dic.meta["iconv"]
+      end
+      assert_raises(ArgumentError) { Kanaashi::Compiler.compile(d, iconv: :musl) }
+    end
+  end
 end

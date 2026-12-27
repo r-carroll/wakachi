@@ -1,0 +1,24 @@
+{
+  "system": "natto",
+  "version": "natto 1.2.0, libmecab /opt/homebrew/Cellar/mecab/0.996/lib/libmecab.dylib",
+  "ruby": "ruby 4.1.0 (2026-12-25 revision 149c31e378) +YJIT +PRISM [arm64-darwin27]",
+  "jit": "yjit",
+  "load_s": 0.05,
+  "sentences": 9100,
+  "same_surfaces_as_mecab": 9100,
+  "tokens": 215150,
+  "reference_tokens": 215150,
+  "pass_s": [
+    0.304,
+    0.306,
+    0.311,
+    0.314,
+    0.323
+  ],
+  "median_s": 0.311,
+  "min_s": 0.304,
+  "tokens_per_s_median": 692663,
+  "sentences_per_s_median": 29297,
+  "rss_kb_after_load_and_gc": 22912,
+  "vm_hwm_kb": 144480
+}
