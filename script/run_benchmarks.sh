@@ -34,7 +34,13 @@ IMAGE_RD="$WORK/ipadic-readdir.kanaashi"
   echo "golden_sha256: $(sha256sum "$HERE/test/fixtures/golden.mecab" | cut -d' ' -f1)"
 } > "$OUT/machine.txt"
 
-run() { echo "\$ $*" >> "$OUT/commands.txt"; "$@"; }
+# commands.txt names the inputs instead of this machine's paths
+run() {
+  local c="$*"
+  c="${c//$WORK/WORK}"; c="${c//$SRC/SOURCE_DIR}"; c="${c//$ORACLE/ORACLE_DIR}"; c="${c//$CORPUS/CORPUS}"; c="${c//$HERE/.}"
+  echo "\$ $c" >> "$OUT/commands.txt"
+  "$@"
+}
 : > "$OUT/commands.txt"
 
 run "$RUBY" "$HERE/script/compile.rb" "$SRC" "$IMAGE" > "$OUT/compile-sorted.txt"
@@ -44,6 +50,7 @@ echo "image_sha256_readdir: $(sha256sum "$IMAGE_RD" | cut -d' ' -f1)" >> "$OUT/m
 
 KANAASHI_IMAGE="$IMAGE" run "$RUBY" -I"$HERE/test" -e 'Dir[ARGV[0] + "/test/test_*.rb"].sort.each { require _1 }' "$HERE" > "$OUT/tests.txt" 2>&1
 
+echo '$ mecab -d ORACLE_DIR < CORPUS > WORK/ud-ja.mecab' >> "$OUT/commands.txt"
 mecab -d "$ORACLE" < "$CORPUS" > "$WORK/ud-ja.mecab"
 for img in sorted:"$IMAGE" readdir:"$IMAGE_RD"; do
   name="${img%%:*}"; path="${img#*:}"
@@ -56,6 +63,7 @@ REF_TOKENS="$(grep -cv '^EOS$' "$WORK/ud-ja.mecab")"
 # 3 runs after dropping the page cache (root only; skipped otherwise).
 {
   echo "# warm page cache, seconds"
+  echo '$ RUBY --yjit -e <time Kanaashi::Dictionary.load(IMAGE)>  # 5 warm, 3 cold' >> "$OUT/commands.txt"
   for i in 1 2 3 4 5; do "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Kanaashi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/kanaashi.rb" "$IMAGE"; done
   if [ -w /proc/sys/vm/drop_caches ]; then
     echo "# cold page cache (echo 3 > /proc/sys/vm/drop_caches before each), seconds"
@@ -63,7 +71,11 @@ REF_TOKENS="$(grep -cv '^EOS$' "$WORK/ud-ja.mecab")"
   fi
 } > "$OUT/load.txt"
 
-run "$RUBY" "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" > "$OUT/throughput-interpreter.json"
+# Three interpreter runs: on a shared cloud VM the interpreter's passes vary
+# far more than the JIT runs do.
+for i in 1 2 3; do
+  run "$RUBY" "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" > "$OUT/throughput-interpreter-$i.json"
+done
 run "$RUBY" --yjit "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" > "$OUT/throughput-yjit.json"
 if "$RUBY" --zjit -e 1 2>/dev/null; then
   run "$RUBY" --zjit "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" > "$OUT/throughput-zjit.json"

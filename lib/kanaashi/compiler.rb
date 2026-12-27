@@ -139,6 +139,7 @@ module Kanaashi
         end
       end
 
+      note "compile: #{(clock - t0).round(2)} s"
       Dictionary.new(
         surface_blob: blob.freeze,
         surface_off: surface_off.freeze,
@@ -164,8 +165,7 @@ module Kanaashi
           "source_dir" => File.basename(File.expand_path(@dir)),
           "charset" => @charset,
           "file_order" => @file_order.to_s,
-          "csv_files" => csv_files.map { |p| File.basename(p) },
-          "compile_seconds" => (clock - t0).round(3)
+          "csv_files" => csv_files.map { |p| File.basename(p) }
         }.freeze
       )
     end
