@@ -1,0 +1,23 @@
+{
+  "ruby": "ruby 4.1.0 (2026-12-25 revision 149c31e378) +ZJIT +PRISM [arm64-darwin27]",
+  "jit": "zjit",
+  "image_load_s": 0.165,
+  "sentences": 9100,
+  "chars": 367207,
+  "bytes": 1063862,
+  "kanaashi_tokens": 215150,
+  "reference_tokens": 215150,
+  "pass_s": [
+    0.409,
+    0.413,
+    0.414,
+    0.42,
+    0.423
+  ],
+  "median_s": 0.414,
+  "min_s": 0.409,
+  "chars_per_s_median": 886699,
+  "tokens_per_s_median": 519525,
+  "sentences_per_s_median": 21974,
+  "vm_hwm_kb": 154512
+}

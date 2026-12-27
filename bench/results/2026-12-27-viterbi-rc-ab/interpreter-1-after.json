@@ -1,0 +1,23 @@
+{
+  "ruby": "ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin27]",
+  "jit": "interpreter",
+  "image_load_s": 0.183,
+  "sentences": 9100,
+  "chars": 367207,
+  "bytes": 1063862,
+  "kanaashi_tokens": 215150,
+  "reference_tokens": 215150,
+  "pass_s": [
+    3.457,
+    3.466,
+    3.477,
+    3.481,
+    3.508
+  ],
+  "median_s": 3.477,
+  "min_s": 3.457,
+  "chars_per_s_median": 105597,
+  "tokens_per_s_median": 61871,
+  "sentences_per_s_median": 2617,
+  "vm_hwm_kb": 151168
+}

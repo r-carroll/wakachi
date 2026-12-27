@@ -1,0 +1,6 @@
+# for MODE in --yjit --zjit (none); for ROUND in 1..5; for SIDE in before after:
+$ RUBY MODE WORK/SIDE/kanaashi/bench/throughput.rb IMAGE CORPUS 215150 > OUT/MODE-ROUND-SIDE.json
+# afterwards, at the AFTER commit (lib/ unchanged in the script commit):
+$ RUBY ./script/agree.rb IMAGE CORPUS WORK/ud-ja.mecab --show 20 > OUT/agree-ud-after.txt
+$ RUBY ./script/agree.rb IMAGE ./test/fixtures/sentences.txt ./test/fixtures/golden.mecab > OUT/agree-fixtures-after.txt
+$ KANAASHI_IMAGE=IMAGE RUBY -Itest -e 'Dir["test/test_*.rb"].sort.each { require_relative _1 }' > OUT/tests-after.txt

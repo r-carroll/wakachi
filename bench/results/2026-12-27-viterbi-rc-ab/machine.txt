@@ -1,0 +1,13 @@
+date_utc: 2026-12-27T22:42:29Z
+before: aeb4c6db5f67d623c2a78eb7984404e40a95b4a9
+after: 0006f23626fa7ed217fa8ecb6e5bc78db6198707
+script_commit: bea2408fbbd5612cb69ab28dbd6bd1ba9be4d9a8
+kernel: Darwin 27.0.0 arm64
+os: macOS 27.0.1 (26A434)
+cpu: Apple M4
+power: AC Power
+low_power_mode: 0
+ruby: ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin27]
+image_sha256: 39dff9b41090c0f81cd6f86e2b4ad40dabe5cb0e53a9882e8a6fe3e3bb5e7238
+corpus_sha256: 9827ba2e7031dcece8355eaea130a7f88d54e2fe9d8f42a33d7c15b2d0cc5555
+rounds: 5

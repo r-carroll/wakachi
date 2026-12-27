@@ -207,3 +207,23 @@ still open). Same image hashes, same agreement, same allocation counts. Medians:
 - One interpreter run (3.715 s) was quiet, the other two noisy (passes up to 4.58 s).
 - For CFP figures: quote ratios between Ruby systems, which held, and give the
   ratio against MeCab as a range (about 10–15× with a JIT on this machine).
+
+## Change: keep each node's right id in the lattice (commit `0006f23`)
+
+The connection loop in `Tagger#run` read `n_tok[l]`, branched on BOS, then read
+`tok_right[lt]` for every candidate. Now each node's right id is stored in `n_rc` when the
+node is connected (BOS gets 0), and the loop reads `n_rc[l]`. Raw files:
+`results/2026-12-27-viterbi-rc-ab/` (`script/compare_commits.sh`, before `aeb4c6d`, after
+`0006f23`, 5 interleaved pairs per mode, MacBook Air M4 on AC power, same image `39dff9b4…`).
+
+| Mode | Before (median of 5 run medians) | After | Change |
+| --- | --- | --- | --- |
+| YJIT | 0.564 s | 0.535 s | −5.1% |
+| ZJIT | 0.413 s | 0.366 s | −11.4% |
+| Interpreter | 3.719 s | 3.444 s | −7.4% |
+
+- After was faster than before in every one of the 15 pairs.
+- Output unchanged: 9,100/9,100 surfaces and 9,099 with features on UD (the known tie),
+  65/65 fixtures, 23 tests passing (`agree-*-after.txt`, `tests-after.txt`).
+- With ZJIT, Kanaashi now takes about 1.15× natto's time on this machine (0.366 s against
+  natto's 0.317 s in the plugged-in run, a different session).
