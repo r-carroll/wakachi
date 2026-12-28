@@ -8,10 +8,10 @@
 # Usage: ruby [--yjit|--zjit] bench/throughput.rb IMAGE CORPUS [REFERENCE_TOKENS]
 #
 # chars/s counts Unicode code points. tokens/s divides MeCab's token count
-# for the same corpus (REFERENCE_TOKENS) by Kanaashi's time, so a system that
+# for the same corpus (REFERENCE_TOKENS) by Wakachi's time, so a system that
 # over-splits cannot inflate its own rate.
 require "json"
-require_relative "../lib/kanaashi"
+require_relative "../lib/wakachi"
 require_relative "rss"
 
 image, corpus, ref_tokens = ARGV
@@ -24,7 +24,7 @@ jit = if defined?(RubyVM::ZJIT) && RubyVM::ZJIT.enabled? then "zjit"
       end
 
 t = clock.()
-tagger = Kanaashi::Tagger.new(Kanaashi::Dictionary.load(image))
+tagger = Wakachi::Tagger.new(Wakachi::Dictionary.load(image))
 load_s = clock.() - t
 
 sentences = File.readlines(corpus, chomp: true, encoding: "UTF-8")
@@ -55,7 +55,7 @@ result = {
   "sentences" => sentences.size,
   "chars" => chars,
   "bytes" => bytes,
-  "kanaashi_tokens" => tokens,
+  "wakachi_tokens" => tokens,
   "reference_tokens" => ref_tokens,
   "pass_s" => times.map { |x| x.round(3) },
   "median_s" => median.round(3),

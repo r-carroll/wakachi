@@ -2,7 +2,7 @@
 
 require "digest"
 
-module Kanaashi
+module Wakachi
   # Reads a MeCab *source* dictionary directory (IPADIC 2.7.0-20070801 layout)
   # and builds a Dictionary of packed arrays.
   #
@@ -19,7 +19,7 @@ module Kanaashi
   #   one character differs between Ruby's EUC-JP table, glibc and macOS.
   #   iconv: :glibc (default, Linux MeCab) or :macos (Homebrew MeCab).
   # - File order: MeCab takes *.csv files in readdir() order, which depends on
-  #   the file system. Kanaashi sorts file names by default so a build is the
+  #   the file system. Wakachi sorts file names by default so a build is the
   #   same on every machine. Pass file_order: :readdir to copy MeCab exactly.
   #   File order only matters for equal-cost ties between homographs.
   # - matrix.def: first line "lsize rsize", then "l r cost", stored at

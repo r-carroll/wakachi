@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Kanaashi
+module Wakachi
   Node = Struct.new(:surface, :feature, :byte_begin, :byte_end, :left_id, :right_id, :word_cost, :cost, :unknown) do
     def pos = feature.split(",", 5)[0, 4]
   end
@@ -21,7 +21,7 @@ module Kanaashi
   #   the run is at most max-grouping-size characters), and one for each
   #   length 1..LENGTH. If nothing was added at all, one single-character
   #   unknown node is added.
-  # - MeCab keeps nodes in linked lists that it prepends to. Kanaashi stores
+  # - MeCab keeps nodes in linked lists that it prepends to. Wakachi stores
   #   nodes in creation order and walks them backwards, so every loop sees
   #   candidates in the same order as MeCab, and ties go the same way
   #   (first strictly smaller cost wins).

@@ -8,11 +8,11 @@
 #              or `vernier view OUT`)
 #   stackprof  writes OUT as a raw dump (`stackprof OUT --text`,
 #              `stackprof --d3-flamegraph OUT > flame.html`)
-require_relative "../lib/kanaashi"
+require_relative "../lib/wakachi"
 
 tool, image, corpus, out, passes = ARGV
 passes = (passes || 3).to_i
-tagger = Kanaashi::Tagger.new(Kanaashi::Dictionary.load(image))
+tagger = Wakachi::Tagger.new(Wakachi::Dictionary.load(image))
 sentences = File.readlines(corpus, chomp: true, encoding: "UTF-8")
 run = -> { sentences.each { |s| tagger.count_tokens(s) } }
 run.()

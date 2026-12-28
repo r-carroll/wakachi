@@ -1,62 +1,58 @@
-# Kanaashi (working name)
+# Wakachi
 
 A MeCab-compatible Japanese morphological analyzer in pure Ruby: standard library only, no C
-extension, no FFI. This is the build for the RubyKaigi 2027 proposal in
-`docs/research/rubykaigi-2027-pure-ruby-japanese-tokenizer.md`. The plan puts the gem in its
-own repository; it starts here so the first pieces can be reviewed next to the plan, and the
-folder has no dependency on the rest of Hanashi (`git subtree split --prefix=kanaashi` lifts
-it out with its history).
+extension, no FFI. It reads MeCab's IPADIC source dictionary and gives MeCab 0.996's output,
+sentence for sentence.
 
-Status (27 Dec 2026), against the plan's session list:
+The name is from 分かち書き *wakachigaki*, writing Japanese with spaces between words, which
+is the first thing a tokenizer does (MeCab calls that output mode `-Owakati`).
 
-| Session | State |
-| --- | --- |
-| Mon 28 Dec, spec and oracle | Done: pinned IPADIC, MeCab oracle built from it, golden file for 65 invented sentences. No gem skeleton or CI yet |
-| Tue 29 – Thu 31 Dec, def files, lexicon, compact trie | Done |
-| Fri 1 Jan, matrix | Done |
-| Sat 2 Jan, lattice + Viterbi | Done, including MeCab's tie order |
-| Sun 3 Jan, unknown words | Done (INVOKE, GROUP, LENGTH, max-grouping-size, spaces) |
-| Mon 4 Jan, packed layout | Mostly: struct-of-arrays lattice, packed token arrays, reused buffers, `Marshal` image. Features are still one String each |
-| Tue 5 Jan, CLI + agreement harness | Done: `exe/kanaashi`, `script/agree.rb` |
-| Wed 6 Jan, correctness pass | Nothing left to fix on the sets tried |
-| Thu 7 Jan, throughput and memory | Done: MeCab, `natto`, Suika and Kanaashi (interpreter, YJIT, ZJIT), on the cloud VM and a MacBook Air M4 (on battery; rerun plugged in before quoting) |
-| Fri 8 Jan, profiles | First pass: stackprof by method, interpreter and YJIT (`bench/profile.rb`). With YJIT the Viterbi connection loop is 57%, the trie 30%. No flamegraph committed |
+Status (27 Dec 2026): not yet a released gem.
 
-Measured results are in `bench/RESULTS.md`; every source, version and licence is in
-`provenance/SOURCES.md`.
+- **Correctness:** same output as MeCab (surface and features) on all 9,100 sentences of a
+  public corpus and on 65 invented test sentences.
+- **Speed** on a MacBook Air M4, for the 9,100-sentence corpus: MeCab 0.039 s; `natto` (Ruby
+  calling MeCab through FFI) 0.32 s; Wakachi 0.37 s with ZJIT, 0.54 s with YJIT, 3.4 s
+  interpreted; Suika (pure Ruby) 3.4 s with YJIT, matching MeCab on 8,325 sentences.
+- **Load:** 0.16 s for the dictionary image on the M4; 152 MB RSS after load.
+
+Measured results, with the machines, commands and raw outputs, are in `bench/RESULTS.md`.
+Every source, version and licence is in `provenance/SOURCES.md`. The code was started inside
+another (private) repository under the working name Wakachi; `provenance/HISTORY.md` says
+what that means for the recorded results.
 
 ## What works
 
 - `char.def`, `unk.def`, `matrix.def`, `dicrc` and the 26 IPADIC CSV files, read from the
   **source** dictionary (EUC-JP), compiled to packed arrays and saved as a `Marshal` image.
-- A compact trie (the plan's Option C): one sorted byte string of all 325,871 distinct
+- A compact trie: one sorted byte string of all 325,871 distinct
   surfaces, narrowed with two binary searches per input byte. No substring allocation.
 - Lattice and Viterbi following MeCab 0.996 step by step, including space skipping,
   `INVOKE` / `GROUP` / `LENGTH` unknown words, `max-grouping-size`, and MeCab's candidate
   order, so equal-cost ties go the same way.
-- `kanaashi tokenize` prints MeCab's default format; `diff` against `mecab` is empty on the
+- `wakachi tokenize` prints MeCab's default format; `diff` against `mecab` is empty on the
   fixtures.
 
-Not yet: N-best, partial parsing, user dictionaries, UniDic, a compiled-`sys.dic` loader, the
-double-array (Option B) stretch branch, gem packaging, CI.
+Not yet: N-best, partial parsing, user dictionaries, UniDic, a compiled-`sys.dic` loader, a
+double-array trie, a released gem.
 
 ## Try it
 
 ```sh
 script/fetch_ipadic.sh vendor-dic                      # download + SHA-256 check
-ruby script/compile.rb vendor-dic/mecab-ipadic-2.7.0-20070801 ipadic.kanaashi   # add --iconv=macos to match Homebrew MeCab
-echo すもももももももものうち | ruby exe/kanaashi tokenize -d ipadic.kanaashi
-KANAASHI_IMAGE=ipadic.kanaashi ruby -Itest -e 'Dir["test/test_*.rb"].each { require_relative _1 }'
+ruby script/compile.rb vendor-dic/mecab-ipadic-2.7.0-20070801 ipadic.wakachi   # add --iconv=macos to match Homebrew MeCab
+echo すもももももももものうち | ruby exe/wakachi tokenize -d ipadic.wakachi
+WAKACHI_IMAGE=ipadic.wakachi ruby -Itest -e 'Dir["test/test_*.rb"].each { require_relative _1 }'
 ```
 
 ```ruby
-require_relative "lib/kanaashi"
-tagger = Kanaashi::Tagger.new(Kanaashi::Dictionary.load("ipadic.kanaashi"))
+require_relative "lib/wakachi"
+tagger = Wakachi::Tagger.new(Wakachi::Dictionary.load("ipadic.wakachi"))
 tagger.tokenize("海外でも人気が高まっています。").map { |n| [n.surface, n.feature] }
 puts tagger.parse("昨日 Zoom で話した。")   # mecab-compatible text
 ```
 
-Reuse one `Tagger`; loading the image is the slow step (about 0.4 s). A `Tagger` keeps its
+Reuse one `Tagger`; loading the image is the slow step (0.16–0.4 s, by machine). A `Tagger` keeps its
 lattice buffers between sentences, so it is not thread-safe; use one per thread.
 
 ## Reproduce the results
@@ -74,19 +70,22 @@ every command next to the raw outputs.
 ## Layout
 
 ```
-lib/kanaashi/char_table.rb   char.def -> code point table (MeCab CharInfo bit layout)
-lib/kanaashi/compiler.rb     source dictionary -> packed arrays
-lib/kanaashi/dictionary.rb   packed arrays, compact trie, Marshal image
-lib/kanaashi/tagger.rb       lookup (dictionary + unknown words), lattice, Viterbi
-exe/kanaashi                 tokenize, dict-compile, dict-info
+lib/wakachi/char_table.rb   char.def -> code point table (MeCab CharInfo bit layout)
+lib/wakachi/compiler.rb     source dictionary -> packed arrays
+lib/wakachi/dictionary.rb   packed arrays, compact trie, Marshal image
+lib/wakachi/tagger.rb       lookup (dictionary + unknown words), lattice, Viterbi
+exe/wakachi                 tokenize, dict-compile, dict-info
 script/                      fetch, oracle, compile, agreement, benchmark runner
 bench/                       throughput, memory, MeCab C++ baseline, results
 test/                        unit tests, toy dictionary, invented sentences, golden file
 provenance/SOURCES.md        where every input came from
 ```
 
-## Licence notes
+## Licence
 
-IPADIC is under NAIST-2003 / ICOT terms and is not vendored; anything that ships it must
-include its `COPYING`. The benchmark corpus is CC BY-SA and is rebuilt by script rather than
-committed. The code's own licence is Ryan's to choose before the repository goes public.
+The code is MIT (`LICENSE`). IPADIC is under NAIST-2003 / ICOT terms and is not vendored;
+anything that ships it must include its `COPYING`. The benchmark corpus is CC BY-SA and is
+rebuilt by script rather than committed. The agreement reports and Suika comparisons under
+`bench/results/` quote a few of its sentences and words, by line number in `ud-ja.txt`; the
+treebanks they come from (UD Japanese GSD and PUD) and their licences are in
+`provenance/SOURCES.md`.

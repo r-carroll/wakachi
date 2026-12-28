@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Kanaashi
+module Wakachi
   # A compiled dictionary held as packed arrays (plan section 3, "Option C":
   # the compact trie that ships by default).
   #
@@ -92,7 +92,7 @@ module Kanaashi
 
     def self.load(path)
       data = File.open(path, "rb") { |f| Marshal.load(f) } # rubocop:disable Security/MarshalLoad
-      raise ArgumentError, "#{path} is not a Kanaashi image" unless data.is_a?(Hash) && data[:format] == IMAGE_FORMAT
+      raise ArgumentError, "#{path} is not a Wakachi image" unless data.is_a?(Hash) && data[:format] == IMAGE_FORMAT
 
       new(**data.fetch(:fields))
     end
@@ -102,6 +102,6 @@ module Kanaashi
       File.open(path, "wb") { |f| Marshal.dump({ format: IMAGE_FORMAT, fields: fields }, f) }
     end
 
-    IMAGE_FORMAT = "kanaashi-marshal-1"
+    IMAGE_FORMAT = "wakachi-marshal-1"
   end
 end

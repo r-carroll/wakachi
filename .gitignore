@@ -1,3 +1,4 @@
 vendor-dic/
 corpus/
-*.kanaashi
+*.wakachi
+*.gem

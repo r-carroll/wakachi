@@ -1,0 +1,36 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.3", "3.4", "4.0", "4.1"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: vendor-dic/mecab-ipadic_2.7.0-20070801+main.orig.tar.gz
+          key: ipadic-b62f527d881c504576baed9c6ef6561554658b175ce6ae0096a60307e49e3523
+      - name: Fetch IPADIC (SHA-256 checked)
+        run: script/fetch_ipadic.sh vendor-dic
+      - name: Compile the image
+        run: ruby script/compile.rb vendor-dic/mecab-ipadic-2.7.0-20070801 ipadic.wakachi
+      # The image's bytes are reproducible across Ruby versions and platforms
+      # (provenance/HISTORY.md). A change that alters them must update this.
+      - name: Image hash
+        run: echo "a7e9b18419ca347948e859204717943dab2b4172452fe277415aa602a030a97d  ipadic.wakachi" | sha256sum -c -
+      - name: Tests, including the golden file
+        run: WAKACHI_IMAGE=ipadic.wakachi ruby -Itest -e 'Dir["test/test_*.rb"].sort.each { require_relative _1 }'

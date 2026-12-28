@@ -8,15 +8,15 @@ require_relative "test_helper"
 # surface and feature exactly.
 class TestGolden < Minitest::Test
   def setup
-    path = KanaashiTest.ipadic_image
-    skip "set KANAASHI_IMAGE to a compiled IPADIC image (script/compile.rb)" unless path
+    path = WakachiTest.ipadic_image
+    skip "set WAKACHI_IMAGE to a compiled IPADIC image (script/compile.rb)" unless path
     @tagger = (self.class.instance_variable_get(:@tagger) ||
-               self.class.instance_variable_set(:@tagger, Kanaashi::Tagger.new(Kanaashi::Dictionary.load(path))))
+               self.class.instance_variable_set(:@tagger, Wakachi::Tagger.new(Wakachi::Dictionary.load(path))))
   end
 
   def test_every_fixture_sentence_matches_mecab
-    sentences = File.readlines(File.join(KanaashiTest::FIXTURES, "sentences.txt"), chomp: true, encoding: "UTF-8")
-    golden = File.read(File.join(KanaashiTest::FIXTURES, "golden.mecab"), encoding: "UTF-8").split(/^EOS\n/)
+    sentences = File.readlines(File.join(WakachiTest::FIXTURES, "sentences.txt"), chomp: true, encoding: "UTF-8")
+    golden = File.read(File.join(WakachiTest::FIXTURES, "golden.mecab"), encoding: "UTF-8").split(/^EOS\n/)
     assert_equal sentences.size, golden.size
     sentences.each_with_index do |s, i|
       assert_equal golden[i] + "EOS\n", @tagger.parse(s), "line #{i + 1}: #{s.inspect}"

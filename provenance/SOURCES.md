@@ -1,8 +1,11 @@
 # Sources, versions and licences
 
-Everything Kanaashi was built, checked and measured against on 27 Dec 2026. Each entry says
+Everything Wakachi was built, checked and measured against on 27 Dec 2026. Each entry says
 where it came from, how it was pinned, and how it was checked. Nothing here is vendored into
 the repository except the invented fixture sentences and MeCab's output for them.
+
+Written before the rename from Kanaashi (`HISTORY.md`); "the plan" is the project plan for the
+RubyKaigi 2027 proposal, which is not published.
 
 ## Dictionary: IPADIC 2.7.0-20070801 (source form)
 
@@ -13,7 +16,7 @@ the repository except the invented fixture sentences and MeCab's output for them
 | Downloaded from | `http://archive.ubuntu.com/ubuntu/pool/universe/m/mecab-ipadic/` (Ubuntu's copy of Debian's orig tarball). `deb.debian.org` was not reachable from the build machine |
 | Cross-check | Homebrew's `mecab-ipadic` formula pins the Debian URL to the same SHA-256 (read 27 Dec 2026 from `Homebrew/homebrew-core`, `Formula/m/mecab-ipadic.rb`; the formula notes the canonical download is MeCab's Google Drive link) |
 | Contents | 26 CSV files, 392,126 rows; `matrix.def` 1316 × 1316; 11 character categories; 40 unknown-word templates; EUC-JP throughout |
-| Licence | NAIST-2003 with ICOT terms (`COPYING`, SHA-256 `fca02d9a…a972099`). Redistribution must carry the notice and the NO WARRANTY section. Kanaashi does not vendor the dictionary; `script/fetch_ipadic.sh` downloads and checks it |
+| Licence | NAIST-2003 with ICOT terms (`COPYING`, SHA-256 `fca02d9a…a972099`). Redistribution must carry the notice and the NO WARRANTY section. Wakachi does not vendor the dictionary; `script/fetch_ipadic.sh` downloads and checks it |
 
 SHA-256 of the definition files inside the tarball (so a different copy can be spotted):
 
@@ -41,7 +44,7 @@ oracle from separate unpacks produced byte-identical `sys.dic` files.
 | Binary | Ubuntu 24.04 packages `mecab`, `mecab-utils`, `libmecab2`, `libmecab-dev`, all 0.996-14ubuntu4 (`mecab -v`: `mecab of 0.996`) |
 | Dictionary compiler | `/usr/lib/mecab/mecab-dict-index -d SRC -o OUT -f euc-jp -t utf-8` |
 | Source read for the algorithm | `taku910/mecab` on GitHub, commit `61b90ba6e669dc2d7d533d4a80d206f3b31d52b1` (22 Feb 2025). Files followed line by line: `tokenizer.cpp` (`lookup`, `ADDUNKNWON`), `viterbi.cpp` (`viterbi`, `connect`), `char_property.cpp` / `.h` (`compile`, `encode`, `CharInfo`, `seekToOtherType`), `ucs.h` (`utf8_to_ucs2`), `connector.cpp` / `.h` (`compile`, `cost`), `dictionary.cpp` (`compile`), `utils.cpp` (`enum_csv_dictionaries`), `common.h` (`DEFAULT_MAX_GROUPING_SIZE 24`) |
-| Licence | MeCab is GPL / LGPL / BSD triple-licensed. Kanaashi copies no MeCab code; it reimplements the behaviour and cites the functions above |
+| Licence | MeCab is GPL / LGPL / BSD triple-licensed. Wakachi copies no MeCab code; it reimplements the behaviour and cites the functions above |
 
 ## Ruby
 
@@ -85,7 +88,7 @@ short. It is written text; no conversational public corpus was used (plan cut 2)
 
 Ubuntu packages `mecab`, `mecab-ipadic-utf8`, `libmecab-dev`, `autoconf`, `bison`,
 `libyaml-dev`, `libssl-dev`, `libffi-dev`, `zlib1g-dev`, `libreadline-dev`, `libgmp-dev`,
-`rustc-1.91`. No Ruby gems were installed: Kanaashi and its benchmarks use the standard
+`rustc-1.91`. No Ruby gems were installed: Wakachi and its benchmarks use the standard
 library only. `natto`, Suika, `benchmark-ips`, `memory_profiler`, `stackprof` and `vernier`
 were not installed, so those comparisons and profiles are not in these results.
 
@@ -95,8 +98,8 @@ were not installed, so those comparisons and profiles are not in these results.
 | --- | --- |
 | Ruby | 4.1.0 (revision 149c31e378), built by ruby-build 20261226 through rbenv with `RUBY_CONFIGURE_OPTS="--enable-yjit --enable-zjit"`, rustc 1.89.0 |
 | MeCab | Homebrew `mecab` 0.996; oracle built with its `mecab-dict-index` from the same pinned tarball (`mecab -D`: size 392126, left/right size 1316). Homebrew's own `mecab-ipadic` was not used |
-| iconv | macOS `iconv` maps EUC-JP A1 BD to U+2014, glibc to U+2015, so this oracle differs from the Linux one in 32 entries. Kanaashi was compiled with `--iconv=macos` to match |
-| Gems (Ruby 4.1.0) | `natto` 1.2.0 (BSD) with `ffi` 1.17.4 (BSD-3-Clause); `suika` 0.3.3 (BSD-3-Clause; bundles its own IPADIC) with `dartsclone` 0.3.3 (BSD-2-Clause); `stackprof` 0.2.28 (MIT); `vernier` 1.13.1 (MIT); licences as the gemspecs state them; `benchmark-ips` 2.15.1 and `memory_profiler` 1.1.0 (installed, not used yet). Benchmarks only. Kanaashi's `lib/` still uses the standard library only. `bench/rss.rb` uses Fiddle on macOS; Fiddle 1.1.9 is a bundled gem in Ruby 4.1 (ships with Ruby, but is not a default gem) |
+| iconv | macOS `iconv` maps EUC-JP A1 BD to U+2014, glibc to U+2015, so this oracle differs from the Linux one in 32 entries. Wakachi was compiled with `--iconv=macos` to match |
+| Gems (Ruby 4.1.0) | `natto` 1.2.0 (BSD) with `ffi` 1.17.4 (BSD-3-Clause); `suika` 0.3.3 (BSD-3-Clause; bundles its own IPADIC) with `dartsclone` 0.3.3 (BSD-2-Clause); `stackprof` 0.2.28 (MIT); `vernier` 1.13.1 (MIT); licences as the gemspecs state them; `benchmark-ips` 2.15.1 and `memory_profiler` 1.1.0 (installed, not used yet). Benchmarks only. Wakachi's `lib/` still uses the standard library only. `bench/rss.rb` uses Fiddle on macOS; Fiddle 1.1.9 is a bundled gem in Ruby 4.1 (ships with Ruby, but is not a default gem) |
 | Inputs | IPADIC tarball and corpus fetched with the scripts; both SHA-256 checks passed |
 | Linux check | Docker image `ruby@sha256:99bc83f8c9df265e93b92afda71c3a01af9e826b51208383c48619c1e57ef109` (`ruby:3.4-slim`, linux/arm64, Ruby 3.4.13), used only to compile images and compare hashes (`results/2026-12-27-image-determinism/`) |
 | Notes | The battery run's folder was partly rerun and hand-edited; see its `NOTES.md` |

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Kanaashi
+module Wakachi
   # char.def: character categories and the code point -> category table.
   #
   # Follows MeCab 0.996 CharProperty::compile (char_property.cpp) and CharInfo

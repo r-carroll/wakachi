@@ -4,7 +4,7 @@ require "tmpdir"
 require_relative "test_helper"
 
 class TestDictionary < Minitest::Test
-  def dic = KanaashiTest.toy_dictionary
+  def dic = WakachiTest.toy_dictionary
 
   def prefixes(text, start = 0)
     out = []
@@ -38,23 +38,23 @@ class TestDictionary < Minitest::Test
 
   def test_image_round_trip
     Dir.mktmpdir do |d|
-      path = File.join(d, "toy.kanaashi")
+      path = File.join(d, "toy.wakachi")
       dic.save(path)
-      loaded = Kanaashi::Dictionary.load(path)
-      Kanaashi::Dictionary::FIELDS.each { |f| assert_equal dic.public_send(f), loaded.public_send(f), f.to_s }
+      loaded = Wakachi::Dictionary.load(path)
+      Wakachi::Dictionary::FIELDS.each { |f| assert_equal dic.public_send(f), loaded.public_send(f), f.to_s }
     end
   end
 
   def test_rejects_cost_outside_16_bits
     Dir.mktmpdir do |d|
-      Dir.children(KanaashiTest::TOY_DIR).each { |f| File.write(File.join(d, f), File.read(File.join(KanaashiTest::TOY_DIR, f))) }
+      Dir.children(WakachiTest::TOY_DIR).each { |f| File.write(File.join(d, f), File.read(File.join(WakachiTest::TOY_DIR, f))) }
       File.write(File.join(d, "bad.csv"), "猫,2,2,40000,名詞,一般,*,*,*,*,猫,ネコ,ネコ\n")
-      assert_raises(ArgumentError) { Kanaashi::Compiler.compile(d) }
+      assert_raises(ArgumentError) { Wakachi::Compiler.compile(d) }
     end
   end
 
   def copy_toy(dir)
-    Dir.children(KanaashiTest::TOY_DIR).each { |f| File.write(File.join(dir, f), File.read(File.join(KanaashiTest::TOY_DIR, f))) }
+    Dir.children(WakachiTest::TOY_DIR).each { |f| File.write(File.join(dir, f), File.read(File.join(WakachiTest::TOY_DIR, f))) }
   end
 
   def test_image_does_not_depend_on_source_path
@@ -62,10 +62,10 @@ class TestDictionary < Minitest::Test
       other = File.join(d, "somewhere-else")
       Dir.mkdir(other)
       copy_toy(other)
-      a = File.join(d, "a.kanaashi")
-      b = File.join(d, "b.kanaashi")
-      Kanaashi::Compiler.compile(KanaashiTest::TOY_DIR).save(a)
-      Kanaashi::Compiler.compile(other).save(b)
+      a = File.join(d, "a.wakachi")
+      b = File.join(d, "b.wakachi")
+      Wakachi::Compiler.compile(WakachiTest::TOY_DIR).save(a)
+      Wakachi::Compiler.compile(other).save(b)
       assert_equal File.binread(a), File.binread(b)
     end
   end
@@ -81,11 +81,11 @@ class TestDictionary < Minitest::Test
         File.binwrite(path, text.encode("EUC-JP"))
       end
       { glibc: "\u2015", macos: "\u2014" }.each do |iconv, dash|
-        dic = Kanaashi::Compiler.compile(d, iconv: iconv)
+        dic = Wakachi::Compiler.compile(d, iconv: iconv)
         assert_includes dic.features, "記号,一般,*,*,*,*,#{dash},#{dash},#{dash}", iconv.to_s
         assert_equal iconv.to_s, dic.meta["iconv"]
       end
-      assert_raises(ArgumentError) { Kanaashi::Compiler.compile(d, iconv: :musl) }
+      assert_raises(ArgumentError) { Wakachi::Compiler.compile(d, iconv: :musl) }
     end
   end
 end

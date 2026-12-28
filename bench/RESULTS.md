@@ -1,5 +1,9 @@
 # Results
 
+Recorded under the working name Kanaashi, before the move to this repository. Raw files
+say `kanaashi` and give commit ids from the original repository; `../provenance/HISTORY.md`
+maps them to commits here.
+
 Numbers only, from two recorded runs: a shared cloud VM (the sections below) and a MacBook
 Air M4 ([second run](#second-run-macbook-air-m4)). Raw outputs, the machine, versions, hashes
 and every command are in `results/2026-12-27-cloud-xeon-4cpu/` and
@@ -29,7 +33,7 @@ The one difference is an exact tie. In `…とかなりお高い入館料…` tw
 (MeCab `-N2` shows both): お as 動詞,非自立 or as 接頭詞,名詞接続. Which one wins depends on the
 order of homograph tokens in the dictionary, and MeCab's `mecab-dict-index` reads the CSV
 files in `readdir()` order, which depends on the file system. Compiling with
-`--readdir` on the same directory reproduces MeCab's choice. Kanaashi keeps sorted order as
+`--readdir` on the same directory reproduces MeCab's choice. Wakachi keeps sorted order as
 the default so an image is the same on every machine (two compiles gave the same SHA-256,
 `7faebbf9…894ca4`). Correction from the second run: that held only for the same source
 folder name, because the image recorded the folder's name. It now records a SHA-256 of the
@@ -41,7 +45,7 @@ Before matching, 8 of 9,100 sentences differed because of one character: Ruby's 
 converter maps A1 BD to U+2014 EM DASH, glibc `iconv` (used by `mecab-dict-index`) maps it to
 U+2015 HORIZONTAL BAR. 32 dictionary entries contain it. The compiler now follows `iconv`.
 
-The conversational line in the plan (fillers, mixed English) is covered only by the invented
+Conversational text (fillers, mixed English) is covered only by the invented
 fixtures; no public conversational corpus was run.
 
 ## Speed (median of 5 passes)
@@ -49,9 +53,9 @@ fixtures; no public conversational corpus was run.
 | System | Corpus time | Chars/s | Tokens/s (MeCab count) | Sentences/s | vs MeCab |
 | --- | --- | --- | --- | --- | --- |
 | MeCab 0.996 (C++) | 0.188 s | 1,953,228 | 1,144,414 | 48,404 | 1× |
-| Kanaashi, ZJIT | 1.456 s | 252,178 | 147,754 | 6,249 | 7.7× slower |
-| Kanaashi, YJIT | 1.797 s | 204,390 | 119,754 | 5,065 | 9.6× slower |
-| Kanaashi, interpreter | 6.351 s | 57,823 | 33,879 | 1,433 | 33.8× slower |
+| Wakachi, ZJIT | 1.456 s | 252,178 | 147,754 | 6,249 | 7.7× slower |
+| Wakachi, YJIT | 1.797 s | 204,390 | 119,754 | 5,065 | 9.6× slower |
+| Wakachi, interpreter | 6.351 s | 57,823 | 33,879 | 1,433 | 33.8× slower |
 
 - YJIT is 3.5× the interpreter on this loop; ZJIT is 4.4×. YJIT's five passes ranged
   1.67–1.81 s, ZJIT's 1.41–1.52 s.
@@ -60,7 +64,7 @@ fixtures; no public conversational corpus was run.
   interpreter's passes drifted from 7.5 s to 9.3 s while the JIT rows stayed within 2% of
   this run. That run was replaced by this one after a change to the image metadata (no
   change to the tagger) and its files were not kept.
-- Kanaashi allocates **0 objects per sentence** when only counting tokens
+- Wakachi allocates **0 objects per sentence** when only counting tokens
   (`Tagger#count_tokens`): the lattice is reused Integer arrays. `Tagger#tokenize` allocates
   13 / 49 / 253 objects for 13 / 37 / 204-character sentences, all for the result `Node`s.
 - Not measured here: `natto`, Suika, flamegraphs (`stackprof` / `vernier`). None of those
@@ -68,7 +72,7 @@ fixtures; no public conversational corpus was run.
 
 ## Load and memory
 
-| | Kanaashi | MeCab |
+| | Wakachi | MeCab |
 | --- | --- | --- |
 | Compile from source | 6.9 s (`script/compile.rb`), image 54.1 MB (`Marshal`) | `mecab-dict-index`, not timed |
 | Load | 0.437 s median of 5 fresh processes (warm page cache), 0.442 s median of 3 after dropping the page cache | 0.0018 s (`mmap`) |
@@ -78,14 +82,14 @@ fixtures; no public conversational corpus was run.
 
 YJIT does not change RSS noticeably here (112.2 MB vs 112.0 MB after load).
 
-## What the numbers say about the plan
+## What the numbers say
 
 - Correctness came first and holds: a pure-Ruby lattice gives MeCab's output on every
   sentence tried, once the dictionary is read the way MeCab reads it.
 - The trie is not the whole story. With 0 allocations per sentence, the remaining gap to
   MeCab is interpreted or JIT-compiled Integer work: about 8–10× with a JIT.
 - Load is fast enough (under half a second) with a plain `Marshal` image of packed arrays.
-  The plan quotes Suika's author at 8.4 s → 5.7 s on a 2016 Mac; that was not re-measured
+  Suika's author reports 8.4 s → 5.7 s on a 2016 Mac; that was not re-measured
   here and the machines differ. The cost is RSS: 392,126 feature strings stay as Ruby
   objects. Every feature row in IPADIC is distinct (it carries the base form and reading),
   so interning saves nothing; packing features into one string would be the next RSS step.
@@ -125,15 +129,15 @@ platform MeCab's dictionary was built on.
 | --- | --- | --- | --- | --- | --- |
 | MeCab 0.996 (C++) | 0.042 s | 8,701,588 | 5,098,341 | 215,640 | 1× |
 | natto 1.2.0 (FFI to libmecab), YJIT | 0.311 s | 1,180,730 | 691,801 | 29,260 | 7.4× slower |
-| Kanaashi, ZJIT | 0.406 s | 904,451 | 529,926 | 22,414 | 9.6× slower |
-| Kanaashi, YJIT | 0.550 s | 667,649 | 391,182 | 16,545 | 13.0× slower |
-| Kanaashi, interpreter | 3.698 s | 99,299 | 58,180 | 2,461 | 87.6× slower |
+| Wakachi, ZJIT | 0.406 s | 904,451 | 529,926 | 22,414 | 9.6× slower |
+| Wakachi, YJIT | 0.550 s | 667,649 | 391,182 | 16,545 | 13.0× slower |
+| Wakachi, interpreter | 3.698 s | 99,299 | 58,180 | 2,461 | 87.6× slower |
 | Suika 0.3.3, YJIT | 3.396 s | 108,129 | 63,354 | 2,680 | 80.5× slower |
 | Suika 0.3.3, interpreter | 6.924 s | 53,034 | 31,073 | 1,314 | 164× slower |
 
-- Kanaashi with ZJIT is 1.3× natto's time; with YJIT 1.8×. natto calls C++ MeCab but
+- Wakachi with ZJIT is 1.3× natto's time; with YJIT 1.8×. natto calls C++ MeCab but
   builds a Ruby node object per token through FFI, which costs it 7.4× over plain MeCab.
-- Kanaashi is 6.2× faster than Suika under YJIT (8.4× with ZJIT) and gives MeCab's output;
+- Wakachi is 6.2× faster than Suika under YJIT (8.4× with ZJIT) and gives MeCab's output;
   Suika matches MeCab's surfaces on 8,325 of 9,100 sentences (91.5%) and gives 214,747 tokens.
   548 of the 775 differing sentences involve katakana runs that Suika keeps as one token
   (セキュリティホール, セントラル・リーグ) where MeCab splits them
@@ -145,12 +149,12 @@ platform MeCab's dictionary was built on.
 - MeCab's corpus pass is only about 40 ms, so its passes vary by up to 15% (0.0415–0.0486 s);
   the unkept first attempt gave a 0.0378 s median. Ratios against
   MeCab carry that noise (YJIT: 13.0× here, 14.6× against the earlier median).
-- Kanaashi's three interpreter runs: medians 3.658, 3.698, 3.809 s; the middle one is shown.
+- Wakachi's three interpreter runs: medians 3.658, 3.698, 3.809 s; the middle one is shown.
   JIT passes stayed within 7%.
 
 ### Load and memory
 
-| | Kanaashi | MeCab | natto | Suika |
+| | Wakachi | MeCab | natto | Suika |
 | --- | --- | --- | --- | --- |
 | Compile from source | 2.1 s, image 54.1 MB | not timed | — | ships its own dictionary |
 | Load | 0.163 s (median of 5 fresh processes, warm cache) | 0.014 s | 0.050 s | 1.26 s (YJIT), 1.19 s (interpreter), including `require` |
@@ -193,17 +197,17 @@ still open). Same image hashes, same agreement, same allocation counts. Medians:
 | --- | --- | --- | --- |
 | MeCab 0.996 (C++) | 0.042 s | 0.0387 s | 1× |
 | natto 1.2.0, YJIT | 0.311 s | 0.317 s | 8.2× slower |
-| Kanaashi, ZJIT | 0.406 s | 0.428 s | 11.1× slower |
-| Kanaashi, YJIT | 0.550 s | 0.570 s | 14.7× slower |
-| Kanaashi, interpreter (middle of 3) | 3.698 s | 3.890 s | 100× slower |
+| Wakachi, ZJIT | 0.406 s | 0.428 s | 11.1× slower |
+| Wakachi, YJIT | 0.550 s | 0.570 s | 14.7× slower |
+| Wakachi, interpreter (middle of 3) | 3.698 s | 3.890 s | 100× slower |
 | Suika 0.3.3, YJIT | 3.396 s | 3.388 s | 87.5× slower |
 | Suika 0.3.3, interpreter | 6.924 s | 6.853 s | 177× slower |
 
-- Power made no difference beyond run-to-run noise (Kanaashi 4–5% slower plugged in, Suika
+- Power made no difference beyond run-to-run noise (Wakachi 4–5% slower plugged in, Suika
   and natto within 2%). MeCab's passes were steadier plugged in (all 0.0387–0.0388 s), so
   the ratios against MeCab are larger here; the battery run's MeCab median was the noisy one.
-- The ratios between Ruby systems hold in both runs: Kanaashi ZJIT 1.3–1.35× natto's time,
-  YJIT 1.8×; Kanaashi 5.9–6.2× faster than Suika under YJIT.
+- The ratios between Ruby systems hold in both runs: Wakachi ZJIT 1.3–1.35× natto's time,
+  YJIT 1.8×; Wakachi 5.9–6.2× faster than Suika under YJIT.
 - One interpreter run (3.715 s) was quiet, the other two noisy (passes up to 4.58 s).
 - For CFP figures: quote ratios between Ruby systems, which held, and give the
   ratio against MeCab as a range (about 10–15× with a JIT on this machine).
@@ -225,5 +229,5 @@ node is connected (BOS gets 0), and the loop reads `n_rc[l]`. Raw files:
 - After was faster than before in every one of the 15 pairs.
 - Output unchanged: 9,100/9,100 surfaces and 9,099 with features on UD (the known tie),
   65/65 fixtures, 23 tests passing (`agree-*-after.txt`, `tests-after.txt`).
-- With ZJIT, Kanaashi now takes about 1.15× natto's time on this machine (0.366 s against
+- With ZJIT, Wakachi now takes about 1.15× natto's time on this machine (0.366 s against
   natto's 0.317 s in the plugged-in run, a different session).

@@ -1,0 +1,6 @@
+$ ruby script/compile.rb SOURCE_DIR OUT/ipadic-glibc.wakachi
+$ ruby script/compile.rb SOURCE_DIR OUT/ipadic-macos.wakachi --iconv=macos
+$ shasum -a 256 OUT/*.wakachi            # mac
+$ docker run --rm -v DIR:/w -w /w ruby@sha256:99bc83f8… sh -c 'ruby script/compile.rb src g.wakachi && ruby script/compile.rb src m.wakachi --iconv=macos && sha256sum g.wakachi m.wakachi'
+$ WAKACHI_IMAGE=OUT/ipadic-macos.wakachi ruby -Itest -e 'Dir["test/test_*.rb"].sort.each { require_relative _1 }'
+  23 runs, 130 assertions, 0 failures, 0 errors, 0 skips   (Ruby 4.1.0, mac)

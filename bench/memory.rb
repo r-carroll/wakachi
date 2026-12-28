@@ -6,11 +6,11 @@ require "json"
 require_relative "rss"
 
 rss_start = RSS.current_kb
-require_relative "../lib/kanaashi"
+require_relative "../lib/wakachi"
 GC.start
 rss_required = RSS.current_kb
 t = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-tagger = Kanaashi::Tagger.new(Kanaashi::Dictionary.load(ARGV[0]))
+tagger = Wakachi::Tagger.new(Wakachi::Dictionary.load(ARGV[0]))
 load_s = Process.clock_gettime(Process::CLOCK_MONOTONIC) - t
 GC.start
 rss_loaded = RSS.current_kb

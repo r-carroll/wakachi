@@ -12,8 +12,8 @@ RUBY="$1"; SRC="$2"; ORACLE="$3"; CORPUS="$4"; OUT="$5"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 mkdir -p "$OUT"
-IMAGE="$WORK/ipadic.kanaashi"
-IMAGE_RD="$WORK/ipadic-readdir.kanaashi"
+IMAGE="$WORK/ipadic.wakachi"
+IMAGE_RD="$WORK/ipadic-readdir.wakachi"
 CXX="${CXX:-c++}"
 OS="$(uname -s)"
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
@@ -57,7 +57,7 @@ run() {
 
 # mecab-dict-index converts EUC-JP with the system iconv, which maps A1 BD to
 # U+2015 (glibc) or U+2014 (macOS). Ask the oracle which one it holds and
-# compile Kanaashi the same way, so both read identical entries.
+# compile Wakachi the same way, so both read identical entries.
 if printf '\xe2\x80\x94\n' | mecab -d "$ORACLE" | head -1 | grep -q $'\t記号,一般'; then ICONV=macos; else ICONV=glibc; fi
 echo "oracle_iconv: $ICONV" >> "$OUT/machine.txt"
 
@@ -67,7 +67,7 @@ for f in "$OUT"/compile-*.txt; do sed "s#$WORK/#WORK/#g" "$f" > "$f.tmp" && mv "
 echo "image_sha256_sorted: $(sha256 "$IMAGE")" >> "$OUT/machine.txt"
 echo "image_sha256_readdir: $(sha256 "$IMAGE_RD")" >> "$OUT/machine.txt"
 
-KANAASHI_IMAGE="$IMAGE" run "$RUBY" -I"$HERE/test" -e 'Dir[ARGV[0] + "/test/test_*.rb"].sort.each { require _1 }' "$HERE" > "$OUT/tests.txt" 2>&1
+WAKACHI_IMAGE="$IMAGE" run "$RUBY" -I"$HERE/test" -e 'Dir[ARGV[0] + "/test/test_*.rb"].sort.each { require _1 }' "$HERE" > "$OUT/tests.txt" 2>&1
 
 echo '$ mecab -d ORACLE_DIR < CORPUS > WORK/ud-ja.mecab' >> "$OUT/commands.txt"
 mecab -d "$ORACLE" < "$CORPUS" > "$WORK/ud-ja.mecab"
@@ -82,14 +82,14 @@ REF_TOKENS="$(grep -cv '^EOS$' "$WORK/ud-ja.mecab")"
 # 3 runs after dropping the page cache (root only; skipped otherwise).
 {
   echo "# warm page cache, seconds"
-  echo '$ RUBY --yjit -e <time Kanaashi::Dictionary.load(IMAGE)>  # 5 warm, 3 cold' >> "$OUT/commands.txt"
-  for i in 1 2 3 4 5; do "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Kanaashi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/kanaashi.rb" "$IMAGE"; done
+  echo '$ RUBY --yjit -e <time Wakachi::Dictionary.load(IMAGE)>  # 5 warm, 3 cold' >> "$OUT/commands.txt"
+  for i in 1 2 3 4 5; do "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Wakachi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/wakachi.rb" "$IMAGE"; done
   if [ "$OS" = Darwin ] && [ "$(id -u)" = 0 ]; then
     echo "# cold page cache (purge before each), seconds"
-    for i in 1 2 3; do sync; purge; "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Kanaashi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/kanaashi.rb" "$IMAGE"; done
+    for i in 1 2 3; do sync; purge; "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Wakachi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/wakachi.rb" "$IMAGE"; done
   elif [ -w /proc/sys/vm/drop_caches ]; then
     echo "# cold page cache (echo 3 > /proc/sys/vm/drop_caches before each), seconds"
-    for i in 1 2 3; do sync; echo 3 > /proc/sys/vm/drop_caches; "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Kanaashi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/kanaashi.rb" "$IMAGE"; done
+    for i in 1 2 3; do sync; echo 3 > /proc/sys/vm/drop_caches; "$RUBY" --yjit -e 'require ARGV[0]; t=Process.clock_gettime(Process::CLOCK_MONOTONIC); Wakachi::Dictionary.load(ARGV[1]); puts (Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(3)' "$HERE/lib/wakachi.rb" "$IMAGE"; done
   fi
 } > "$OUT/load.txt"
 

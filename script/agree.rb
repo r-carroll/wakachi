@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Compares Kanaashi with MeCab output, sentence by sentence.
+# Compares Wakachi with MeCab output, sentence by sentence.
 #
 # Usage: ruby script/agree.rb IMAGE SENTENCES MECAB_OUTPUT [--show N]
 #
@@ -9,7 +9,7 @@
 # Prints exact-match counts and segmentation F1 over token boundaries
 # (byte offsets), plus POS (first 4 fields), base form and reading agreement
 # over tokens whose span matches.
-require_relative "../lib/kanaashi"
+require_relative "../lib/wakachi"
 
 image, sent_path, mecab_path, *opts = ARGV
 show = (i = opts.index("--show")) ? Integer(opts[i + 1]) : 5
@@ -19,7 +19,7 @@ blocks = File.read(mecab_path, encoding: "UTF-8").split(/^EOS\n/, -1)
 blocks.pop if blocks.last&.empty?
 abort "sentence count #{sentences.size} != EOS count #{blocks.size}" unless sentences.size == blocks.size
 
-tagger = Kanaashi::Tagger.new(Kanaashi::Dictionary.load(image))
+tagger = Wakachi::Tagger.new(Wakachi::Dictionary.load(image))
 
 # MeCab's output drops the skipped leading spaces from each surface, so spans
 # are rebuilt by searching for each surface from the previous end.
@@ -76,12 +76,12 @@ pct = ->(a, b) { b.zero? ? "n/a" : format("%.4f", a.fdiv(b)) }
 puts "sentences: #{sentences.size}"
 puts "exact surface sequence: #{exact_surface} (#{pct.(exact_surface, sentences.size)})"
 puts "exact surface + feature: #{exact_feature} (#{pct.(exact_feature, sentences.size)})"
-puts "tokens: reference #{tp + fn}, kanaashi #{tp + fp}, same span #{tp}"
+puts "tokens: reference #{tp + fn}, wakachi #{tp + fp}, same span #{tp}"
 puts format("segmentation: precision %.4f recall %.4f F1 %.4f", prec, rec, f1)
 puts "aligned tokens: #{aligned}; POS1-4 #{pct.(pos_ok, aligned)}, base form #{pct.(base_ok, aligned)}, reading #{pct.(read_ok, aligned)}"
 diffs.first(show).each do |i, s, ref, got|
   puts "--- line #{i + 1}: #{s}"
   puts "  mecab:    #{ref.map { |a, b| "#{a}/#{b.split(",")[0, 2].join(",")}" }.join(" ")}"
-  puts "  kanaashi: #{got.map { |a, b| "#{a}/#{b.split(",")[0, 2].join(",")}" }.join(" ")}"
+  puts "  wakachi: #{got.map { |a, b| "#{a}/#{b.split(",")[0, 2].join(",")}" }.join(" ")}"
 end
 exit(diffs.empty? ? 0 : 1)

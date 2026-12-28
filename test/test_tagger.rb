@@ -3,7 +3,7 @@
 require_relative "test_helper"
 
 class TestTagger < Minitest::Test
-  def tagger = (@tagger ||= Kanaashi::Tagger.new(KanaashiTest.toy_dictionary))
+  def tagger = (@tagger ||= Wakachi::Tagger.new(WakachiTest.toy_dictionary))
 
   def surfaces(text) = tagger.tokenize(text).map(&:surface)
 

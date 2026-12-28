@@ -1,0 +1,15 @@
+# Image hashes after the rename (IMAGE_FORMAT "kanaashi-marshal-1" -> "wakachi-marshal-1").
+# Source: IPADIC 2.7.0-20070801 tarball, SHA-256 b62f527d…e3523 (provenance/SOURCES.md).
+date: 2026-12-27
+code: the rename commit (provenance/HISTORY.md)
+mac_ruby_a: ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin27]
+mac_ruby_b: ruby 3.4.3 (2025-04-14 revision d0b7e5b6a0) +PRISM [arm64-darwin24]
+linux_image: ruby@sha256:99bc83f8c9df265e93b92afda71c3a01af9e826b51208383c48619c1e57ef109 (ruby:3.4-slim, linux/arm64)
+linux_ruby: ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [aarch64-linux]
+
+# SHA-256 of the image
+mac 4.1.0     default (glibc)  a7e9b18419ca347948e859204717943dab2b4172452fe277415aa602a030a97d
+mac 3.4.3     default (glibc)  a7e9b18419ca347948e859204717943dab2b4172452fe277415aa602a030a97d
+linux 3.4.13  default (glibc)  a7e9b18419ca347948e859204717943dab2b4172452fe277415aa602a030a97d
+mac 4.1.0     --iconv=macos    7ddf6b7671ecd448424f6bd277fe2f6c6be39dfe2e66945d0c59f52ba3d7feaa
+linux 3.4.13  --iconv=macos    7ddf6b7671ecd448424f6bd277fe2f6c6be39dfe2e66945d0c59f52ba3d7feaa

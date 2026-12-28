@@ -15,7 +15,7 @@ set -euo pipefail
 RUBY="$1"; IMAGE="$2"; CORPUS="$3"; REF="$4"; BEFORE="$5"; AFTER="$6"; OUT="$7"; ROUNDS="${8:-3}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
-PREFIX="$(git -C "$HERE" rev-parse --show-prefix)" # kanaashi/
+PREFIX="$(git -C "$HERE" rev-parse --show-prefix)" # empty at the repository root
 WORK="$(mktemp -d)"
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 cleanup() {
