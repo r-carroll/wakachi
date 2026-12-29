@@ -1,0 +1,61 @@
+***YJIT: Printing YJIT statistics on exit***
+method call fallback reasons: 
+    iseq_missing_optional_kw:        271 (100.0%)
+invokeblock fallback reasons: 
+    iseq_not_inlined:         30 (100.0%)
+invokesuper fallback reasons: 
+    singleton_class:         13 (100.0%)
+method call exit reasons: 
+    (all relevant counters are zero)
+invokeblock exit reasons: 
+    (all relevant counters are zero)
+invokesuper exit reasons: 
+    (all relevant counters are zero)
+getblockparamproxy exit reasons: 
+    (all relevant counters are zero)
+getinstancevariable exit reasons:
+    (all relevant counters are zero)
+setinstancevariable exit reasons:
+    (all relevant counters are zero)
+leave exit reasons:
+    interp_return:    148,608 (100.0%)
+left shift (opt_ltlt) exit reasons: 
+    (all relevant counters are zero)
+right shift (>>) exit reasons: 
+    (all relevant counters are zero)
+invalidation reasons: 
+    (all relevant counters are zero)
+num_send:                597,946,062
+num_send_known_class:    282,302,925 (47.2%)
+num_send_polymorphic:              0 ( 0.0%)
+num_send_megamorphic:              0 ( 0.0%)
+num_send_dynamic:                314 ( 0.0%)
+num_send_cfunc:          558,583,777 (93.4%)
+num_send_cfunc_inline:   558,436,287 (100.0%)
+num_send_iseq:            43,001,095 ( 7.2%)
+num_send_iseq_leaf:        7,885,228 (18.3%)
+num_send_iseq_inline:              0 ( 0.0%)
+num_getivar_megamorphic:           0
+num_setivar_megamorphic:           0
+num_opt_case_megamorphic:          0
+num_throw:                         0
+num_throw_break:                   0
+num_throw_retry:                   0
+num_throw_return:                  0
+num_lazy_frame_check:              1
+num_lazy_frame_push:               0 ( 0.0%)
+lazy_frame_count:                  0
+lazy_frame_failure:                0
+iseq_stack_too_large:              0
+iseq_too_long:                     0
+temp_reg_opnd:                10,769
+temp_mem_opnd:                 8,341
+temp_spill:                    7,356
+bindings_allocations:              0
+bindings_set:                      0
+live_iseq_count:               1,479
+iseq_alloc_count:              1,828
+compiled_iseq_entry:              34
+cold_iseq_entry:                   0 ( 0.0%)
+compiled_iseq_count:              54
+

@@ -12,7 +12,7 @@ Status (27 Dec 2026): not yet a released gem.
 - **Correctness:** same segmentation as MeCab on all 9,100 sentences of a public corpus, and
   same features on 9,099. The other is an exact-cost tie decided by dictionary file order;
   compiled with `--readdir` (MeCab's file order), all 9,100 match. The 65 invented test
-  sentences match fully.
+  sentences match fully, as do 423,000 generated ones (`script/fuzz.rb`).
 - **Speed** on a MacBook Air M4, for the 9,100-sentence corpus, building a result per token:
   `natto` (Ruby calling MeCab through FFI) 0.33 s; Wakachi 0.42 s with ZJIT, 0.58 s with YJIT;
   Suika (pure Ruby) 3.4 s with YJIT, matching MeCab's segmentation on 8,325 sentences. MeCab
