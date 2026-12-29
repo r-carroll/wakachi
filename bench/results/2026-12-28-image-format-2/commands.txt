@@ -1,0 +1,8 @@
+# IMAGE for each SIDE: script/compile.rb SOURCE_DIR IMAGE --iconv=macos, at that side's commit
+# for ROUND in 1..3, one process at a time:
+$ RUBY MODE SIDE/bench/throughput.rb IMAGE CORPUS 215150 tokenize > OUT/tokenize-MODE-ROUND-SIDE.json   # MODE --yjit --zjit; SIDE before after
+$ RUBY --yjit bench/others.rb natto ORACLE_DIR CORPUS REFERENCE.mecab > OUT/natto-yjit-ROUND.json
+$ RUBY --yjit SIDE/bench/memory.rb IMAGE > OUT/memory-ROUND-SIDE.json
+# then once, at the after commit:
+$ RUBY script/agree.rb IMAGE CORPUS REFERENCE.mecab --show 20 > OUT/agree-ud-sorted.txt
+$ RUBY script/agree.rb IMAGE_READDIR CORPUS REFERENCE.mecab --show 20 > OUT/agree-ud-readdir.txt   # compiled with --readdir --iconv=macos

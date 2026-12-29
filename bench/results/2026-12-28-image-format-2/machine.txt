@@ -1,0 +1,12 @@
+date_utc: 2026-12-29T01:53:37Z
+before: ea270dd36114eeeb8a76c6dd0c0ea92542d868c4 (lib/), with bench/throughput.rb from the after commit
+after: c300b5687d0f025d569d4f07a207352844cb8c21
+kernel: Darwin 27.0.0 arm64
+os: macOS 27.0.1 (26A434)
+cpu: Apple M4
+power: AC Power
+ruby: ruby 4.1.0 (2026-12-25 revision 149c31e378) +PRISM [arm64-darwin27]
+image_sha256_before: 7ddf6b7671ecd448424f6bd277fe2f6c6be39dfe2e66945d0c59f52ba3d7feaa
+image_sha256_after: 9b116848246b6cf32d16e397ca6d248fd1373379483af6768f0bd5faa1eb96f5
+corpus_sha256: 9827ba2e7031dcece8355eaea130a7f88d54e2fe9d8f42a33d7c15b2d0cc5555
+rounds: 3

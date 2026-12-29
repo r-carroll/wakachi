@@ -1,6 +1,7 @@
 # Results
 
-Recorded under the working name Kanaashi, before the move to this repository. Raw files
+All but the last section were recorded under the working name Kanaashi, before the move to
+this repository. Their raw files
 say `kanaashi` and give commit ids from the original repository; `../provenance/HISTORY.md`
 maps them to commits here.
 
@@ -231,3 +232,27 @@ node is connected (BOS gets 0), and the loop reads `n_rc[l]`. Raw files:
   65/65 fixtures, 23 tests passing (`agree-*-after.txt`, `tests-after.txt`).
 - With ZJIT, Wakachi now takes about 1.15× natto's time on this machine (0.366 s against
   natto's 0.317 s in the plugged-in run, a different session).
+
+## Change: image format 2, and `tokenize` timings (28 Dec 2026)
+
+Features are now one NUL-separated string and the large integer arrays are packed binary in
+the image. Raw files: `results/2026-12-28-image-format-2/` (before `ea270dd`, after
+`c300b56`, 3 interleaved rounds, MacBook Air M4 on AC power, Ruby 4.1.0). Medians of the 3 runs:
+
+| | Before | After |
+| --- | --- | --- |
+| Load | 0.173 s | 0.064 s |
+| RSS after load + GC | 151 MB | 122 MB |
+| Image size | 54.1 MB | 46.9 MB |
+| Objects per `tokenize`, 13 / 37 / 204 characters | 13 / 49 / 253 | 19 / 73 / 379 |
+| `tokenize`, YJIT | 0.566 s | 0.577 s (+1.9%) |
+| `tokenize`, ZJIT | 0.414 s | 0.419 s (+1.2%) |
+
+- Agreement is unchanged: 9,100/9,100 surfaces; with features 9,099 in sorted CSV order (the
+  known tie) and 9,100 in `readdir` order.
+- The Wakachi speeds in the sections above are for `count_tokens`, which builds no result
+  objects. natto and Suika build a result per token, so those sections flatter Wakachi in
+  that comparison. Like for like, natto (YJIT) took 0.330 s in this session: Wakachi's
+  `tokenize` takes 1.27× natto's time with ZJIT and 1.75× with YJIT.
+- Against Suika's 3.388 s under YJIT (the plugged-in run, a different session), `tokenize`
+  under YJIT is 5.9× faster.

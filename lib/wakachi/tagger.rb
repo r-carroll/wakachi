@@ -225,7 +225,7 @@ module Wakachi
         b = @n_begin[k]
         e = @n_end[k]
         out << Node.new(
-          text.byteslice(b, e - b), dic.features[dic.tok_feature[t]], b, e,
+          text.byteslice(b, e - b), dic.token_feature(t), b, e,
           @tok_left[t], @tok_right[t], @tok_cost[t], @n_cost[k], @n_unk[k]
         )
         k = @n_prev[k]

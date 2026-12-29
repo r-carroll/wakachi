@@ -14,15 +14,20 @@ module Wakachi
   #
   # Tokens are parallel Integer arrays (tok_left, tok_right, tok_cost,
   # tok_feature). Surface s owns tokens token_start[s]...token_start[s + 1].
+  # tok_feature stores byte offsets into feature_blob (NUL-terminated UTF-8
+  # strings, avoiding one Ruby String allocation per lexicon row).
   # Unknown-word templates from unk.def follow the lexicon tokens; category c
   # owns unk_start[c], unk_count[c] of them.
   class Dictionary
     FIELDS = %i[
       surface_blob surface_off token_start first_lo first_hi
-      tok_left tok_right tok_cost tok_feature lex_tokens features
+      tok_left tok_right tok_cost tok_feature lex_tokens feature_blob
       unk_start unk_count lsize rsize matrix categories char_table
       bos_feature max_grouping_size meta
     ].freeze
+
+    UINT32_FIELDS = %i[surface_off token_start tok_left tok_right tok_feature char_table].freeze
+    INT16_FIELDS = %i[tok_cost matrix].freeze
 
     attr_reader(*FIELDS)
 
@@ -37,6 +42,16 @@ module Wakachi
 
     def surface(sid)
       @surface_blob.byteslice(@surface_off[sid], @surface_off[sid + 1] - @surface_off[sid]).force_encoding(Encoding::UTF_8)
+    end
+
+    def token_feature(tid)
+      off = @tok_feature[tid]
+      fin = @feature_blob.index("\0", off)
+      @feature_blob.byteslice(off, fin - off).force_encoding(Encoding::UTF_8)
+    end
+
+    def features
+      @feature_blob.split("\0").each { |s| s.force_encoding(Encoding::UTF_8) }
     end
 
     # Calls the block with (surface_id, byte_length) for every surface that is
@@ -94,14 +109,19 @@ module Wakachi
       data = File.open(path, "rb") { |f| Marshal.load(f) } # rubocop:disable Security/MarshalLoad
       raise ArgumentError, "#{path} is not a Wakachi image" unless data.is_a?(Hash) && data[:format] == IMAGE_FORMAT
 
-      new(**data.fetch(:fields))
+      fields = data.fetch(:fields)
+      UINT32_FIELDS.each { |f| fields[f] = fields.fetch(f).unpack("V*").freeze }
+      INT16_FIELDS.each { |f| fields[f] = fields.fetch(f).unpack("s<*").freeze }
+      new(**fields)
     end
 
     def save(path)
       fields = FIELDS.to_h { |f| [f, public_send(f)] }
+      UINT32_FIELDS.each { |f| fields[f] = fields[f].pack("V*") }
+      INT16_FIELDS.each { |f| fields[f] = fields[f].pack("s<*") }
       File.open(path, "wb") { |f| Marshal.dump({ format: IMAGE_FORMAT, fields: fields }, f) }
     end
 
-    IMAGE_FORMAT = "wakachi-marshal-1"
+    IMAGE_FORMAT = "wakachi-marshal-2"
   end
 end

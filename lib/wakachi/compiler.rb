@@ -54,12 +54,13 @@ module Wakachi
       lsize, rsize, matrix = parse_matrix(File.join(@dir, "matrix.def"))
       note "matrix.def: #{lsize}x#{rsize} (#{(clock - t).round(2)} s)"
 
-      features = []
-      feature_ids = {}
+      feature_blob = +"".b
+      feature_offsets = {}
       intern = lambda do |f|
-        feature_ids[f] ||= begin
-          features << f.freeze
-          features.size - 1
+        feature_offsets[f] ||= begin
+          off = feature_blob.bytesize
+          feature_blob << f.b << "\0"
+          off
         end
       end
 
@@ -78,7 +79,7 @@ module Wakachi
         end
         note "  #{File.basename(path)}: #{n} rows"
       end
-      note "lexicon: #{rows.size} rows, #{features.size} distinct features (#{(clock - t).round(2)} s)"
+      note "lexicon: #{rows.size} rows, #{feature_offsets.size} distinct features (#{(clock - t).round(2)} s)"
 
       t = clock
       rows.sort_by! { |r| [r[0], r[5]] } # stable by surface bytes
@@ -156,7 +157,7 @@ module Wakachi
         tok_cost: tok_cost.freeze,
         tok_feature: tok_feature.freeze,
         lex_tokens: lex_tokens,
-        features: features.freeze,
+        feature_blob: feature_blob.freeze,
         unk_start: unk_start.freeze,
         unk_count: unk_count.freeze,
         lsize: lsize,
@@ -229,6 +230,7 @@ module Wakachi
 
     def split_row(line, where)
       raise ArgumentError, "#{where}: quoted CSV field not supported: #{line}" if line.include?('"')
+      raise ArgumentError, "#{where}: NUL byte not supported: #{line}" if line.include?("\0")
 
       cols = line.split(",", 5)
       raise ArgumentError, "#{where}: format error: #{line}" unless cols.size == 5 && !cols[0].empty?

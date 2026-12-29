@@ -1,0 +1,27 @@
+{
+  "ruby": "ruby 4.1.0 (2026-12-25 revision 149c31e378) +YJIT +PRISM [arm64-darwin27]",
+  "yjit": true,
+  "rss_kb_start": 17856,
+  "rss_kb_after_require": 18608,
+  "rss_kb_after_load_and_gc": 122320,
+  "vm_hwm_kb_after_load": 125088,
+  "image_load_s": 0.069,
+  "heap_live_slots_after_load": 33425,
+  "per_sentence": {
+    "short": {
+      "chars": 13,
+      "allocated_objects_tokenize": 19,
+      "allocated_objects_count_tokens": 0
+    },
+    "medium": {
+      "chars": 37,
+      "allocated_objects_tokenize": 73,
+      "allocated_objects_count_tokens": 0
+    },
+    "long": {
+      "chars": 204,
+      "allocated_objects_tokenize": 379,
+      "allocated_objects_count_tokens": 0
+    }
+  }
+}
