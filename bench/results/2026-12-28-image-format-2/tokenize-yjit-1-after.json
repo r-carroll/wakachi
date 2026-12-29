@@ -1,0 +1,24 @@
+{
+  "ruby": "ruby 4.1.0 (2026-12-25 revision 149c31e378) +YJIT +PRISM [arm64-darwin27]",
+  "jit": "yjit",
+  "method": "tokenize",
+  "image_load_s": 0.065,
+  "sentences": 9100,
+  "chars": 367207,
+  "bytes": 1063862,
+  "wakachi_tokens": 215150,
+  "reference_tokens": 215150,
+  "pass_s": [
+    0.558,
+    0.565,
+    0.565,
+    0.574,
+    0.574
+  ],
+  "median_s": 0.565,
+  "min_s": 0.558,
+  "chars_per_s_median": 649608,
+  "tokens_per_s_median": 380611,
+  "sentences_per_s_median": 16098,
+  "vm_hwm_kb": 132512
+}

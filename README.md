@@ -9,16 +9,20 @@ is the first thing a tokenizer does (MeCab calls that output mode `-Owakati`).
 
 Status (27 Dec 2026): not yet a released gem.
 
-- **Correctness:** same output as MeCab (surface and features) on all 9,100 sentences of a
-  public corpus and on 65 invented test sentences.
-- **Speed** on a MacBook Air M4, for the 9,100-sentence corpus: MeCab 0.039 s; `natto` (Ruby
-  calling MeCab through FFI) 0.32 s; Wakachi 0.37 s with ZJIT, 0.54 s with YJIT, 3.4 s
-  interpreted; Suika (pure Ruby) 3.4 s with YJIT, matching MeCab on 8,325 sentences.
-- **Load:** 0.16 s for the dictionary image on the M4; 152 MB RSS after load.
+- **Correctness:** same segmentation as MeCab on all 9,100 sentences of a public corpus, and
+  same features on 9,099. The other is an exact-cost tie decided by dictionary file order;
+  compiled with `--readdir` (MeCab's file order), all 9,100 match. The 65 invented test
+  sentences match fully.
+- **Speed** on a MacBook Air M4, for the 9,100-sentence corpus, building a result per token:
+  `natto` (Ruby calling MeCab through FFI) 0.33 s; Wakachi 0.42 s with ZJIT, 0.58 s with YJIT;
+  Suika (pure Ruby) 3.4 s with YJIT, matching MeCab's segmentation on 8,325 sentences. MeCab
+  itself, in C++ and only counting tokens, takes 0.039 s; Wakachi's interpreter, also only
+  counting, 3.4 s.
+- **Load:** 0.06 s for the dictionary image on the M4; 122 MB RSS after load.
 
 Measured results, with the machines, commands and raw outputs, are in `bench/RESULTS.md`.
 Every source, version and licence is in `provenance/SOURCES.md`. The code was started inside
-another (private) repository under the working name Wakachi; `provenance/HISTORY.md` says
+another (private) repository under the working name Kanaashi; `provenance/HISTORY.md` says
 what that means for the recorded results.
 
 ## What works
@@ -52,7 +56,7 @@ tagger.tokenize("海外でも人気が高まっています。").map { |n| [n.su
 puts tagger.parse("昨日 Zoom で話した。")   # mecab-compatible text
 ```
 
-Reuse one `Tagger`; loading the image is the slow step (0.16–0.4 s, by machine). A `Tagger` keeps its
+Reuse one `Tagger`; loading the image is the slow step (0.06 s on the M4). A `Tagger` keeps its
 lattice buffers between sentences, so it is not thread-safe; use one per thread.
 
 ## Reproduce the results
