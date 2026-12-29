@@ -31,6 +31,6 @@ jobs:
       # The image's bytes are reproducible across Ruby versions and platforms
       # (provenance/HISTORY.md). A change that alters them must update this.
       - name: Image hash
-        run: echo "a7e9b18419ca347948e859204717943dab2b4172452fe277415aa602a030a97d  ipadic.wakachi" | sha256sum -c -
+        run: echo "bcef9ba5378427647a7aa7ccd1e2db559025637ea95361f3d35750b13a85dcba  ipadic.wakachi" | sha256sum -c -
       - name: Tests, including the golden file
         run: WAKACHI_IMAGE=ipadic.wakachi ruby -Itest -e 'Dir["test/test_*.rb"].sort.each { require_relative _1 }'

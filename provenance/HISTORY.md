@@ -17,6 +17,15 @@ with new commit ids, and then renamed.
   - `--iconv=macos`: `7ddf6b76…a3d7feaa` (was `39dff9b4…bb5e7238`)
 - Tagging, the trie, the compiler and the benchmarks are otherwise unchanged.
 
+## Image format 2 (28 Dec 2026)
+
+The format tag is now `wakachi-marshal-2`: features are one NUL-separated string, and the
+large integer arrays are packed binary. Format 1 images will not load; rebuild them with
+`script/compile.rb`. The hashes above are for format 1. The new ones:
+
+- default (glibc): `bcef9ba5…3a85dcba` (macOS, Ruby 3.3.7 and 4.1.0; CI checks it on Linux)
+- `--iconv=macos`: `9b116848…a1eb96f5` (macOS, Ruby 4.1.0)
+
 ## Reading the recorded results
 
 The folders under `bench/results/` dated before the rename are kept as they were written:

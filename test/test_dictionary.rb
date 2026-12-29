@@ -26,7 +26,7 @@ class TestDictionary < Minitest::Test
   def test_homographs_share_one_surface
     sid = nil
     dic.each_prefix("人気".b, 0, 6) { |s, _| sid = s }
-    tokens = (dic.token_start[sid]...dic.token_start[sid + 1]).map { |t| dic.features[dic.tok_feature[t]].split(",")[7] }
+    tokens = (dic.token_start[sid]...dic.token_start[sid + 1]).map { |t| dic.token_feature(t).split(",")[7] }
     assert_equal %w[ニンキ ヒトケ], tokens, "file order is kept within a surface"
   end
 
@@ -50,6 +50,22 @@ class TestDictionary < Minitest::Test
       Dir.children(WakachiTest::TOY_DIR).each { |f| File.write(File.join(d, f), File.read(File.join(WakachiTest::TOY_DIR, f))) }
       File.write(File.join(d, "bad.csv"), "猫,2,2,40000,名詞,一般,*,*,*,*,猫,ネコ,ネコ\n")
       assert_raises(ArgumentError) { Wakachi::Compiler.compile(d) }
+    end
+  end
+
+  def test_rejects_nul_byte_in_csv
+    Dir.mktmpdir do |d|
+      copy_toy(d)
+      File.write(File.join(d, "bad.csv"), "猫,2,2,100,名詞,一般,*,*,*,*,猫\0ネコ,ネコ,ネコ\n")
+      assert_raises(ArgumentError) { Wakachi::Compiler.compile(d) }
+    end
+  end
+
+  def test_rejects_unknown_image_format
+    Dir.mktmpdir do |d|
+      path = File.join(d, "old.wakachi")
+      File.open(path, "wb") { |f| Marshal.dump({ format: "wakachi-marshal-1", fields: {} }, f) }
+      assert_raises(ArgumentError) { Wakachi::Dictionary.load(path) }
     end
   end
 
