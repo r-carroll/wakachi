@@ -99,8 +99,10 @@ for i in 1 2 3; do
   run "$RUBY" "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" > "$OUT/throughput-interpreter-$i.json"
 done
 run "$RUBY" --yjit "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" > "$OUT/throughput-yjit.json"
+run "$RUBY" --yjit "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" tokenize > "$OUT/throughput-tokenize-yjit.json"
 if "$RUBY" --zjit -e 1 2>/dev/null; then
   run "$RUBY" --zjit "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" > "$OUT/throughput-zjit.json"
+  run "$RUBY" --zjit "$HERE/bench/throughput.rb" "$IMAGE" "$CORPUS" "$REF_TOKENS" tokenize > "$OUT/throughput-tokenize-zjit.json"
 fi
 run "$RUBY" "$HERE/bench/memory.rb" "$IMAGE" > "$OUT/memory-interpreter.json"
 run "$RUBY" --yjit "$HERE/bench/memory.rb" "$IMAGE" > "$OUT/memory-yjit.json"
