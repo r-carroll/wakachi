@@ -126,7 +126,9 @@ module Wakachi
         @mblen = 1
         cp = 0
       end
-      cp < 0xffff ? @char_table[cp] : @char_table[0]
+      # char.bin has 0xffff entries, so for U+FFFF MeCab reads just past the
+      # end of the mapped file, where the page is zero-filled: no categories.
+      cp < 0xffff ? @char_table[cp] : 0
     end
 
     # Returns the index of EOS's predecessor (the last node of the best path),

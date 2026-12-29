@@ -1,6 +1,6 @@
 # Results
 
-All but the last section were recorded under the working name Kanaashi, before the move to
+The sections up to "Change: image format 2" were recorded under the working name Kanaashi, before the move to
 this repository. Their raw files
 say `kanaashi` and give commit ids from the original repository; `../provenance/HISTORY.md`
 maps them to commits here.
@@ -256,3 +256,45 @@ the image. Raw files: `results/2026-12-28-image-format-2/` (before `ea270dd`, af
   `tokenize` takes 1.27× natto's time with ZJIT and 1.75× with YJIT.
 - Against Suika's 3.388 s under YJIT (the plugged-in run, a different session), `tokenize`
   under YJIT is 5.9× faster.
+
+## Fuzzing against MeCab (28 Dec 2026)
+
+`script/fuzz.rb` sends generated sentences through the `mecab` CLI and Wakachi and compares the
+output byte for byte: mixed scripts, random dictionary words, spliced and edited corpus
+sentences, runs around `max-grouping-size`, paragraphs of a few kB, and arbitrary code points.
+Raw files: `results/2026-12-28-fuzz/` (`--readdir` image, so ties go MeCab's way).
+
+- **423,000 of 423,000 sentences identical** (seeds 1–3, 9.4 million tokens), after one fix.
+- The fix: for U+FFFF, MeCab reads one entry past its 65,535-entry character table. That is the
+  end of `char.bin`, where the mapped page is zero-filled, so the character has no category and
+  is never grouped. Wakachi used the entry for U+0000 and grouped it.
+- Not covered: invalid UTF-8 (Wakachi raises), NUL, and sentences over 64 kB.
+
+## Why ZJIT is faster than YJIT here (28 Dec 2026)
+
+Raw files: `results/2026-12-28-zjit-profile/` (Apple M4, Ruby 4.1.0). Without a profiler
+(`bench/phases.rb`, medians of 3 runs):
+
+| | YJIT | ZJIT | Saved |
+| --- | --- | --- | --- |
+| Trie walk alone | 0.196 s | 0.160 s | 0.036 s |
+| All of `count_tokens` | 0.529 s | 0.381 s | 0.148 s |
+
+So about a quarter of ZJIT's gain is in the trie walk and three quarters elsewhere. stackprof
+(200 µs, 3 passes; it slows both JITs, so compare shares) puts the difference in samples at:
+
+| Method (self) | YJIT | ZJIT | Share of the gap |
+| --- | --- | --- | --- |
+| `Tagger#run` (Viterbi) | 6,481 | 4,909 | 56% |
+| `Tagger#add_node` | 918 | 298 | 22% |
+| `Dictionary#each_prefix` | 4,098 | 3,736 | 13% |
+| Total | 12,321 | 9,522 | |
+
+- Neither JIT is falling back: ZJIT took 234 side exits in 8 corpus passes. Both inline nearly
+  all the C calls (Integer, Array and String primitives; 98.8% of ZJIT's sends).
+- So the gain is in the code generated for the integer and array loops. Why that code is faster
+  was not established; it needs a look at the machine code.
+- What ZJIT still does: 19 million `add_node` calls and 12 million writes to `count` through
+  the `each_prefix` block's environment, per 8 passes. A trial that inlined both by hand cut
+  `tokenize` by about 5% under ZJIT (0.431 to 0.409 s) and not measurably under YJIT, with
+  identical output. Not adopted: it duplicates the trie walk for a small gain.

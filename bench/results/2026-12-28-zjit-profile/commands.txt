@@ -1,0 +1,10 @@
+# IMAGE: script/compile.rb SOURCE_DIR IMAGE --iconv=macos; JIT: --zjit or --yjit
+$ RUBY JIT bench/profile.rb stackprof IMAGE CORPUS WORK/JIT.dump 3; stackprof WORK/JIT.dump --text > OUT/stackprof-JIT.txt
+$ RUBY --zjit --zjit-stats=OUT/zjit-stats.txt bench/throughput.rb IMAGE CORPUS 215150
+$ RUBY --yjit --yjit-stats bench/throughput.rb IMAGE CORPUS 215150 2> OUT/yjit-stats.txt
+$ RUBY JIT bench/phases.rb . IMAGE CORPUS   # three interleaved runs
+yjit: walk 0.196 0.195 0.203  full 0.528 0.531 0.529
+zjit: walk 0.163 0.158 0.160  full 0.385 0.381 0.378
+# hand-inlined trial (not committed): bench/throughput.rb IMAGE CORPUS 215150 tokenize, three interleaved runs
+yjit: current 0.597 0.592 0.578  inlined 0.579 0.586 0.585
+zjit: current 0.433 0.431 0.426  inlined 0.409 0.409 0.418

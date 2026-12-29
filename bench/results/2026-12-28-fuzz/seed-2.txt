@@ -1,0 +1,10 @@
+seed 2, 20000 sentences per generator, ruby 4.1.0 (2026-12-25 revision 149c31e378) +YJIT +PRISM [arm64-darwin27]
+script runs        20000 of 20000 identical
+dictionary words   20000 of 20000 identical
+words and runs     20000 of 20000 identical
+corpus splices     20000 of 20000 identical
+corpus edits       20000 of 20000 identical
+long runs          20000 of 20000 identical
+long text          1000 of 1000 identical
+any code point     20000 of 20000 identical
+total: 141000 of 141000 identical, 3148798 MeCab tokens

@@ -1,0 +1,24 @@
+==================================
+  Mode: wall(200)
+  Samples: 12321 (0.01% miss rate)
+  GC: 0 (0.00%)
+==================================
+     TOTAL    (pct)     SAMPLES    (pct)     FRAME
+     12277  (99.6%)        6481  (52.6%)     Wakachi::Tagger#run
+      4933  (40.0%)        4098  (33.3%)     Wakachi::Dictionary#each_prefix
+       918   (7.5%)         918   (7.5%)     Wakachi::Tagger#add_node
+      5793  (47.0%)         527   (4.3%)     Wakachi::Tagger#lookup
+       143   (1.2%)         143   (1.2%)     Wakachi::Tagger#char_info
+       448   (3.6%)         107   (0.9%)     Wakachi::Tagger#add_unknown
+     12315 (100.0%)          31   (0.3%)     Wakachi::Tagger#count_tokens
+         7   (0.1%)           6   (0.0%)     Wakachi::Tagger#prepare
+     12321 (100.0%)           5   (0.0%)     Array#each
+         3   (0.0%)           3   (0.0%)     Array#fill
+         1   (0.0%)           1   (0.0%)     String#encoding
+     12316 (100.0%)           1   (0.0%)     block (2 levels) in <main>
+     12321 (100.0%)           0   (0.0%)     <main>
+     12321 (100.0%)           0   (0.0%)     StackProf.run
+     12321 (100.0%)           0   (0.0%)     block in <main>
+     12321 (100.0%)           0   (0.0%)     Integer#times
+     12321 (100.0%)           0   (0.0%)     block (2 levels) in <main>
+     12321 (100.0%)           0   (0.0%)     block in <main>

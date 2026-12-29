@@ -23,6 +23,12 @@ class TestGolden < Minitest::Test
     end
   end
 
+  # MeCab reads U+FFFF's char info past the end of char.bin and gets zeros, so
+  # it never groups with its neighbours (found by script/fuzz.rb).
+  def test_u_ffff_is_never_grouped
+    assert_equal %W[\uFFFF \uFFFF \uFFFD], @tagger.tokenize("\uFFFF\uFFFF\uFFFD").map(&:surface)
+  end
+
   def test_homograph_reading_in_lattice
     # Both 人気 readings are in IPADIC; in this sentence Viterbi picks ニンキ.
     node = @tagger.tokenize("盆栽は海外でも人気があります。").find { |n| n.surface == "人気" }
