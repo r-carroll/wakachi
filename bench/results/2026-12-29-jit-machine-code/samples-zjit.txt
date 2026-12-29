@@ -1,0 +1,27 @@
+total 7714 jit 7681 runtime 33
+runtime: builtin_inline_class_290 0.2%, rb_vm_env_write 0.1%, rb_ary_fill 0.1%
+   19.0% ZJIT: FixnumAdd
+   15.2% ZJIT: ArrayLength
+   15.1% ZJIT: Jump
+   13.0% ZJIT: GuardType
+    8.7% ZJIT: ArrayArefChecked
+    4.8% ZJIT: CheckInterrupts
+    4.4% ZJIT: LoadField
+    3.2% ZJIT: ArrayStore
+    2.9% none
+    2.7% ZJIT: AdjustBounds
+    2.7% ZJIT: FixnumLt
+    1.6% ZJIT: CondBranchTest
+    1.2% ZJIT: UnboxFixnum
+    1.1% ZJIT: FixnumLe
+    0.8% ZJIT: CondBranch
+    0.6% ZJIT: GetEP
+    0.5% ZJIT: StringGetbyte
+    0.5% ZJIT: FixnumSub
+    0.3% ZJIT: EntryPoint
+    0.3% ZJIT: FixnumMult
+    0.2% ZJIT: BoundaryPad
+    0.2% ZJIT: FixnumGe
+    0.2% ZJIT: Return
+    0.2% ZJIT: SetLocal
+    0.1% ZJIT: SendDirect
