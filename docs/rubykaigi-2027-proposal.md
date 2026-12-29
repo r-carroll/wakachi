@@ -5,7 +5,7 @@ Format: 30-minute talk, English, in-person in Miyazaki.
 
 ## Title options
 
-1. **Wakachi: MeCab in Pure Ruby, at FFI Speed** ← recommended
+1. **Wakachi: MeCab in Pure Ruby, Near FFI Speed** ← recommended
 2. Replacing MeCab with Pure Ruby (and Matching It Sentence for Sentence)
 3. A MeCab-Compatible Morphological Analyzer with No C Extension
 
@@ -15,9 +15,11 @@ Japanese morphological analysis in Ruby usually means MeCab: a C++ library, a sy
 install, and an FFI or C-extension binding that breaks in containers, on new Ruby
 versions, and anywhere you cannot ship native code. Wakachi is a MeCab-compatible
 analyzer written in pure Ruby — standard library only, no C extension, no FFI. It reads
-MeCab's IPADIC source dictionary and reproduces MeCab 0.996's output exactly: same
-surfaces, same features, on all 9,100 sentences of a public corpus. And with ZJIT it
-runs that corpus in 0.37s, against 0.32s for calling MeCab itself through FFI. This
+MeCab's IPADIC source dictionary and reproduces MeCab 0.996's output: on a public corpus
+of 9,100 sentences, the segmentation is identical on every one and the features on all
+but one, an exact-cost tie that also matches once the dictionary files are read in
+MeCab's order. With ZJIT it runs that corpus in 0.42s, against 0.33s for calling MeCab
+itself through FFI. This
 talk covers how: a compact trie in one sorted byte string, a lattice and Viterbi that
 replicate MeCab's tie-breaking step by step, and what YJIT and ZJIT do to a
 string-heavy, allocation-sensitive workload. Pure Ruby, it turns out, is close enough
@@ -35,14 +37,16 @@ to delete a native dependency.
    candidate ordering so equal-cost Viterbi paths tie-break the same way MeCab does.
    Demo: `diff` against `mecab` is empty.
 3. **The data structures (8 min).** 325,871 dictionary surfaces in one sorted byte string,
-   narrowed by two binary searches per input byte, zero substring allocation. Packed
-   arrays for the connection matrix and features; dictionary compiled from IPADIC source
-   to a Marshal image (0.16s load, 152MB RSS). Why allocation discipline matters more
+   narrowed by two binary searches per input byte, zero substring allocation. One
+   integer array for the connection matrix, one string for all features; dictionary compiled
+   from IPADIC source to a Marshal image (0.06s load, 122MB RSS). Why allocation discipline matters more
    than algorithmic cleverness in Ruby.
-4. **The JIT story (8 min).** Same corpus, M4: MeCab 0.039s; natto (FFI) 0.32s; Wakachi
-   3.4s interpreted, 0.54s YJIT, 0.37s ZJIT. Where the time goes, what ZJIT optimizes
+4. **The JIT story (8 min).** Same corpus, M4, building a result per token: natto
+   (FFI) 0.33s; Wakachi 0.58s YJIT, 0.42s ZJIT. Only counting tokens: MeCab in C++ 0.039s;
+   Wakachi 3.4s interpreted. Where the time goes, what ZJIT optimizes
    well in this workload, what still hurts, and honest comparison with Suika (pure Ruby,
-   similar speed, 8,325/9,100 agreement vs Wakachi's exact match).
+   3.4s with YJIT, so Wakachi is about 6x faster; same segmentation as MeCab on 8,325 of
+   9,100 sentences vs Wakachi's 9,100).
 5. **Limits and what's next (4 min).** No N-best, no user dictionaries, no UniDic yet;
    not thread-safe per Tagger; IPADIC licensing if you ship the dictionary. Roadmap to a
    released gem.
