@@ -18,11 +18,12 @@ analyzer written in pure Ruby — standard library only, no C extension, no FFI.
 MeCab's IPADIC source dictionary and reproduces MeCab 0.996's output: on a public corpus
 of 9,100 sentences, the segmentation is identical on every one and the features on all
 but one, an exact-cost tie that also matches once the dictionary files are read in
-MeCab's order. With ZJIT it runs that corpus in 0.42s, against 0.33s for calling MeCab
+MeCab's order. Built that way, it also matches MeCab byte for byte on 423,000 generated
+sentences. With ZJIT it runs that corpus in 0.42s, against 0.33s for calling MeCab
 itself through FFI. This
 talk covers how: a compact trie in one sorted byte string, a lattice and Viterbi that
-replicate MeCab's tie-breaking step by step, and what YJIT and ZJIT do to a
-string-heavy, allocation-sensitive workload. Pure Ruby, it turns out, is close enough
+replicate MeCab's tie-breaking step by step, and where YJIT and ZJIT spend
+their time on an integer- and array-heavy workload. Pure Ruby, it turns out, is close enough
 to delete a native dependency.
 
 ## Details / outline for reviewers (30 min)
@@ -35,7 +36,9 @@ to delete a native dependency.
    identical output. char.def / unk.def / matrix.def semantics, unknown-word handling
    (INVOKE / GROUP / LENGTH, max-grouping-size), space skipping, and the subtle part:
    candidate ordering so equal-cost Viterbi paths tie-break the same way MeCab does.
-   Demo: `diff` against `mecab` is empty.
+   Demo: `diff` against `mecab` is empty. Then the fuzzer: 423,000 generated sentences, and
+   the one bug it found, U+FFFF, where MeCab reads past the end of its own character table
+   and matching it means copying what it finds there.
 3. **The data structures (8 min).** 325,871 dictionary surfaces in one sorted byte string,
    narrowed by two binary searches per input byte, zero substring allocation. One
    integer array for the connection matrix, one string for all features; dictionary compiled
@@ -43,8 +46,9 @@ to delete a native dependency.
    than algorithmic cleverness in Ruby.
 4. **The JIT story (8 min).** Same corpus, M4, building a result per token: natto
    (FFI) 0.33s; Wakachi 0.58s YJIT, 0.42s ZJIT. Only counting tokens: MeCab in C++ 0.039s;
-   Wakachi 3.4s interpreted. Where the time goes, what ZJIT optimizes
-   well in this workload, what still hurts, and honest comparison with Suika (pure Ruby,
+   Wakachi 3.4s interpreted. Where the time goes, where ZJIT
+   gains over YJIT (about a quarter in the trie walk, the rest mostly in the Viterbi loop and
+   adding nodes), what still hurts, and honest comparison with Suika (pure Ruby,
    3.4s with YJIT, so Wakachi is about 6x faster; same segmentation as MeCab on 8,325 of
    9,100 sentences vs Wakachi's 9,100).
 5. **Limits and what's next (4 min).** No N-best, no user dictionaries, no UniDic yet;
@@ -58,7 +62,7 @@ to delete a native dependency.
   https://github.com/r-carroll/wakachi
 - Directly relevant to a Japanese audience: MeCab is *the* tokenizer; removing its native
   dependency from Ruby apps is a concrete ecosystem win.
-- A real-world ZJIT workload report — string processing, binary search, packed arrays —
+- A real-world ZJIT workload report — integer loops, binary search, large arrays —
   beyond microbenchmarks.
 
 ## Speaker notes / to decide before submitting
