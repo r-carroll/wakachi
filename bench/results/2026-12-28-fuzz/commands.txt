@@ -1,0 +1,2 @@
+# IMAGE: script/compile.rb SOURCE_DIR IMAGE --readdir --iconv=macos; ORACLE_DIR: script/build_oracle.sh (MacBook Air M4, Homebrew MeCab 0.996)
+$ RUBY --yjit script/fuzz.rb IMAGE ORACLE_DIR CORPUS 20000 SEED > OUT/seed-SEED.txt   # SEED 1 2 3
