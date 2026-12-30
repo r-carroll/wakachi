@@ -1,0 +1,21 @@
+total 7417 jit 5400 runtime 2017
+runtime: rb_yarv_ary_entry_internal 15.1%, rb_ary_store 9.8%, rb_ary_cancel_sharing 1.9%, builtin_inline_class_290 0.3%, rb_ary_fill 0.1%
+   22.0% [JIT] getlocal_WC_0
+   12.9% [JIT] branchunless
+   12.2% [JIT] opt_aref
+    7.0% [JIT] opt_plus
+    3.6% [JIT] branchif
+    3.4% [JIT] putnil
+    3.4% [JIT] gen_send_general:
+    1.8% [JIT] setlocal_WC_0
+    1.8% [JIT] opt_aset
+    1.7% [JIT] opt_lt
+    1.5% [JIT] getinstancevariable
+    0.8% [JIT] gen_send_cfunc:
+    0.3% [JIT] getlocal_WC_1
+    0.1% [JIT] opt_minus
+    0.1% [JIT] leave
+    0.1% [JIT] opt_send_without_block
+    0.1% [JIT] gen_send_iseq:
+    0.1% [JIT] opt_ge
+    0.1% [JIT] opt_mult

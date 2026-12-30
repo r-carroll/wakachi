@@ -1,0 +1,26 @@
+# Apple M4, macOS, Ruby 4.1.0 release build (revision 149c31e378); wakachi 50bc9c2; image --iconv=macos
+# The machine was not idle, so absolute times here run about 20% above bench/RESULTS.md.
+# 1. Hot instructions: run the corpus in a loop, sample it, then join samples with the code maps
+$ RUBY --yjit --yjit-perf=codegen dump.rb REPO IMAGE CORPUS s-yjit 16 &  sample PID 10 1 -mayDie -file s-yjit.sample
+$ RUBY --zjit --zjit-perf=hir    dump.rb REPO IMAGE CORPUS s-zjit 16 &  sample PID 10 1 -mayDie -file s-zjit.sample
+$ cd DIR; printf '.text\n_code:\n.incbin "code.bin"\n' > c.S; clang -c -arch arm64 c.S -o c.o; objdump -d --no-show-raw-insn c.o > code.s
+$ ruby join.rb s-yjit; ruby join.rb s-zjit      # samples-*.txt, and the listings in viterbi-loop-*.txt
+# medians with and without the perf flags: yjit 0.617 / 0.622, zjit 0.452 / 0.455
+# 2. Retired instructions and cycles: /usr/bin/time -l RUBY JIT passes.rb REPO IMAGE CORPUS N, (N=13 minus N=3) / 10
+yjit per pass: 13.22 G instr  2.37 G cycles  IPC 5.59
+zjit per pass: 8.48 G instr  1.71 G cycles  IPC 4.95
+# 3. Work per corpus pass, from a copy of lib/ with counters added
+{edges: 17220944, nodes: 2371067, probes: 32224250, better: 5106814}
+# 4. Instructions per Viterbi edge, following the listing along the path where the edge is not better
+yjit: 176 + 4 calls of 10 instructions (rb_yarv_ary_entry_internal, heap array) = 216; zjit: 164, no calls, 27 reloads of spilled array pointers
+# 5. RUBY bench/jit_ops.rb 3
+add, chained            yjit  0.79  1.58  3.42 =>  0.92  zjit  0.52  1.59  3.08 =>  0.74
+add, independent        yjit  0.79  2.47  6.35 =>  1.94  zjit  0.53  1.04  2.10 =>  0.53
+Array#[], chained       yjit  0.80  4.44  8.53 =>  2.04  zjit  0.53  5.24 10.48 =>  2.62
+Array#[], independent   yjit  0.80  3.88  7.47 =>  1.79  zjit  0.51  2.82  5.16 =>  1.17
+Array#[]=               yjit  0.80  7.87 15.18 =>  3.66  zjit  0.52  3.03  4.71 =>  0.84
+getbyte, chained        yjit  0.79  6.63 14.41 =>  3.89  zjit  0.52  6.36 12.95 =>  3.29
+getbyte, independent    yjit  0.80  2.67  6.94 =>  2.14  zjit  0.54  2.33  3.71 =>  0.69
+# 6. Trial, not adopted: read matrix[0] before the loop so ZJIT need not guard it inside (bench/phases.rb, full, 3 runs)
+zjit: current 0.472 0.469 0.467  trial 0.458 0.472 0.455
+yjit: current 0.663 0.615 0.654  trial 0.650 0.636 0.622

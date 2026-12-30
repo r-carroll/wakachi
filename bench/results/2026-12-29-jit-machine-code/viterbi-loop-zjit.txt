@@ -1,0 +1,213 @@
+# Viterbi inner loop, ZJIT. Columns: samples (>= 5 only), offset, instruction. <unknown>/udf are embedded constants.
+
+## ZJIT: GuardType
+   137  16854  tst	x5, #0x1
+        16858  b.eq	0x17244 <ltmp0+0x17244>
+## ZJIT: FixnumGe
+        1685c  cmp	x5, #0x1
+        16860  mov	x7, #0x14               ; =20
+        16864  mov	x11, #0x0               ; =0
+        16868  csel	x7, x7, x11, ge
+## ZJIT: CheckInterrupts
+    76  1686c  ldur	w11, [x20, #0x20]
+        16870  cmp	w11, #0x0
+        16874  b.ne	0x18c44 <ltmp0+0x18c44>
+## ZJIT: CondBranchTest
+    37  16878  tst	x7, #0xfffffffffffffffb
+        1687c  b.ne	0x16fb0 <ltmp0+0x16fb0>
+## ZJIT: LoadField
+
+## ZJIT: UnboxFixnum
+    36  16fb0  asr	x0, x5, #1
+## ZJIT: ArrayLength
+        16fb4  ldur	x15, [x29, #-0x90]
+        16fb8  ldur	x1, [x15]
+        16fbc  and	x1, x1, #0x3f8000
+        16fc0  asr	x1, x1, #15
+        16fc4  ldur	x15, [x29, #-0x90]
+        16fc8  ldur	x7, [x15]
+        16fcc  tst	x7, #0x2000
+        16fd0  ldur	x15, [x29, #-0x90]
+   139  16fd4  ldur	x7, [x15, #0x10]
+     5  16fd8  csel	x1, x1, x7, ne
+## ZJIT: AdjustBounds
+        16fdc  adds	x7, x0, x1
+        16fe0  tst	x0, x0
+        16fe4  csel	x0, x7, x0, lt
+## ZJIT: ArrayArefChecked
+     6  16fe8  cmp	x0, x1
+        16fec  b.lo	0x16ff8 <ltmp0+0x16ff8>
+        16ff0  mov	x0, #0x4                ; =4
+        16ff4  b	0x17024 <ltmp0+0x17024>
+        16ff8  ldur	x15, [x29, #-0x90]
+     5  16ffc  ldur	x1, [x15]
+        17000  tst	x1, #0x2000
+        17004  ldur	x15, [x29, #-0x90]
+        17008  add	x1, x15, #0x10
+     6  1700c  ldur	x15, [x29, #-0x90]
+     6  17010  ldur	x7, [x15, #0x20]
+        17014  csel	x1, x1, x7, ne
+        17018  lsl	x0, x0, #3
+        1701c  adds	x0, x1, x0
+    10  17020  ldur	x0, [x0]
+## ZJIT: UnboxFixnum
+     5  17024  asr	x1, x5, #1
+## ZJIT: ArrayLength
+        17028  ldur	x15, [x29, #-0x30]
+    12  1702c  ldur	x7, [x15]
+        17030  and	x7, x7, #0x3f8000
+        17034  asr	x7, x7, #15
+    71  17038  ldur	x15, [x29, #-0x30]
+     7  1703c  ldur	x11, [x15]
+        17040  tst	x11, #0x2000
+        17044  ldur	x15, [x29, #-0x30]
+   132  17048  ldur	x11, [x15, #0x10]
+        1704c  csel	x7, x7, x11, ne
+## ZJIT: AdjustBounds
+     7  17050  adds	x11, x1, x7
+     5  17054  tst	x1, x1
+        17058  csel	x1, x11, x1, lt
+## ZJIT: ArrayArefChecked
+        1705c  cmp	x1, x7
+        17060  b.lo	0x1706c <ltmp0+0x1706c>
+        17064  mov	x1, #0x4                ; =4
+        17068  b	0x17098 <ltmp0+0x17098>
+    11  1706c  ldur	x15, [x29, #-0x30]
+     6  17070  ldur	x7, [x15]
+        17074  tst	x7, #0x2000
+    12  17078  ldur	x15, [x29, #-0x30]
+        1707c  add	x7, x15, #0x10
+     6  17080  ldur	x15, [x29, #-0x30]
+    29  17084  ldur	x11, [x15, #0x20]
+        17088  csel	x7, x7, x11, ne
+        1708c  lsl	x1, x1, #3
+        17090  adds	x1, x7, x1
+   130  17094  ldur	x1, [x1]
+## ZJIT: GuardType
+        17098  tst	x1, #0x1
+        1709c  b.eq	0x181c4 <ltmp0+0x181c4>
+## ZJIT: FixnumAdd
+    22  170a0  subs	x7, x1, #0x1
+        170a4  sub	x17, x29, #0x118
+    41  170a8  ldur	x17, [x17]
+        170ac  adds	x7, x7, x17
+        170b0  b.vs	0x18dd8 <ltmp0+0x18dd8>
+## ZJIT: GuardType
+    64  170b4  ldur	x15, [x29, #-0xb0]
+     5  170b8  tst	x15, #0x7
+        170bc  b.ne	0x17348 <ltmp0+0x17348>
+    71  170c0  ldur	x15, [x29, #-0xb0]
+        170c4  cmp	x15, #0x0
+        170c8  b.eq	0x17348 <ltmp0+0x17348>
+    10  170cc  ldr	x1, 0x170d4 <ltmp0+0x170d4>
+        170d0  b	0x170dc <ltmp0+0x170dc>
+        170d4  b	0xfffffffffc24b354 <ltmp0+0xfffffffffc24b354>
+        170d8  udf	#0x1
+    22  170dc  ldur	x15, [x29, #-0xb0]
+    72  170e0  ldur	x11, [x15, #0x8]
+        170e4  cmp	x11, x1
+        170e8  b.ne	0x17348 <ltmp0+0x17348>
+## ZJIT: UnboxFixnum
+    10  170ec  asr	x1, x7, #1
+## ZJIT: ArrayLength
+     8  170f0  ldur	x15, [x29, #-0xb0]
+    23  170f4  ldur	x7, [x15]
+        170f8  and	x7, x7, #0x3f8000
+        170fc  asr	x7, x7, #15
+    10  17100  ldur	x15, [x29, #-0xb0]
+    10  17104  ldur	x11, [x15]
+        17108  tst	x11, #0x2000
+    35  1710c  ldur	x15, [x29, #-0xb0]
+   131  17110  ldur	x11, [x15, #0x10]
+        17114  csel	x7, x7, x11, ne
+## ZJIT: AdjustBounds
+     5  17118  adds	x11, x1, x7
+        1711c  tst	x1, x1
+     5  17120  csel	x1, x11, x1, lt
+## ZJIT: ArrayArefChecked
+        17124  cmp	x1, x7
+        17128  b.lo	0x17134 <ltmp0+0x17134>
+        1712c  mov	x1, #0x4                ; =4
+        17130  b	0x17160 <ltmp0+0x17160>
+        17134  ldur	x15, [x29, #-0xb0]
+        17138  ldur	x7, [x15]
+        1713c  tst	x7, #0x2000
+        17140  ldur	x15, [x29, #-0xb0]
+        17144  add	x7, x15, #0x10
+        17148  ldur	x15, [x29, #-0xb0]
+    36  1714c  ldur	x11, [x15, #0x20]
+        17150  csel	x7, x7, x11, ne
+        17154  lsl	x1, x1, #3
+        17158  adds	x1, x7, x1
+    98  1715c  ldur	x1, [x1]
+## ZJIT: GuardType
+        17160  tst	x0, #0x1
+     5  17164  b.eq	0x17488 <ltmp0+0x17488>
+## ZJIT: GuardType
+    31  17168  tst	x1, #0x1
+        1716c  b.eq	0x17488 <ltmp0+0x17488>
+## ZJIT: FixnumAdd
+    55  17170  subs	x7, x0, #0x1
+        17174  adds	x7, x7, x1
+        17178  b.vs	0x189b8 <ltmp0+0x189b8>
+## ZJIT: GuardType
+    31  1717c  tst	x2, #0x1
+        17180  b.eq	0x18bd0 <ltmp0+0x18bd0>
+## ZJIT: FixnumAdd
+    38  17184  subs	x0, x7, #0x1
+        17188  adds	x0, x0, x2
+        1718c  b.vs	0x18b60 <ltmp0+0x18b60>
+## ZJIT: FixnumLt
+    64  17190  cmp	x0, x3
+        17194  mov	x1, #0x14               ; =20
+        17198  mov	x6, #0x0                ; =0
+        1719c  csel	x1, x1, x6, lt
+## ZJIT: CondBranchTest
+        171a0  tst	x1, #0xfffffffffffffffb
+        171a4  b.ne	0x171b4 <ltmp0+0x171b4>
+   223  171a8  mov	x1, x3
+        171ac  mov	x3, x4
+        171b0  b	0x171bc <ltmp0+0x171bc>
+## ZJIT: Jump
+   391  171b4  mov	x3, x5
+        171b8  mov	x1, x0
+## ZJIT: UnboxFixnum
+        171bc  asr	x4, x5, #1
+## ZJIT: ArrayLength
+        171c0  ldur	x15, [x29, #-0xa0]
+        171c4  ldur	x5, [x15]
+        171c8  and	x5, x5, #0x3f8000
+        171cc  asr	x5, x5, #15
+        171d0  ldur	x15, [x29, #-0xa0]
+        171d4  ldur	x6, [x15]
+        171d8  tst	x6, #0x2000
+        171dc  ldur	x15, [x29, #-0xa0]
+   123  171e0  ldur	x6, [x15, #0x10]
+        171e4  csel	x5, x5, x6, ne
+## ZJIT: AdjustBounds
+        171e8  adds	x6, x4, x5
+        171ec  tst	x4, x4
+        171f0  csel	x4, x6, x4, lt
+## ZJIT: ArrayArefChecked
+        171f4  cmp	x4, x5
+        171f8  b.lo	0x17204 <ltmp0+0x17204>
+        171fc  mov	x4, #0x4                ; =4
+        17200  b	0x17230 <ltmp0+0x17230>
+        17204  ldur	x15, [x29, #-0xa0]
+        17208  ldur	x5, [x15]
+        1720c  tst	x5, #0x2000
+        17210  ldur	x15, [x29, #-0xa0]
+        17214  add	x5, x15, #0x10
+        17218  ldur	x15, [x29, #-0xa0]
+        1721c  ldur	x6, [x15, #0x20]
+        17220  csel	x5, x5, x6, ne
+        17224  lsl	x4, x4, #3
+        17228  adds	x4, x5, x4
+        1722c  ldur	x4, [x4]
+## ZJIT: Jump
+        17230  mov	x6, x0
+        17234  mov	x5, x4
+        17238  mov	x4, x3
+        1723c  mov	x3, x1
+        17240  b	0x16854 <ltmp0+0x16854>
+## ZJIT: side exit

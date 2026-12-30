@@ -290,11 +290,63 @@ So about a quarter of ZJIT's gain is in the trie walk and three quarters elsewhe
 | `Dictionary#each_prefix` | 4,098 | 3,736 | 13% |
 | Total | 12,321 | 9,522 | |
 
-- Neither JIT is falling back: ZJIT took 234 side exits in 8 corpus passes. Both inline nearly
-  all the C calls (Integer, Array and String primitives; 98.8% of ZJIT's sends).
-- So the gain is in the code generated for the integer and array loops. Why that code is faster
-  was not established; it needs a look at the machine code.
+- Neither JIT is falling back to the interpreter: ZJIT took 234 side exits in 8 corpus passes.
+- So the gain is in the code generated for the integer and array loops. The next section looks
+  at that code.
 - What ZJIT still does: 19 million `add_node` calls and 12 million writes to `count` through
   the `each_prefix` block's environment, per 8 passes. A trial that inlined both by hand cut
   `tokenize` by about 5% under ZJIT (0.431 to 0.409 s) and not measurably under YJIT, with
   identical output. Not adopted: it duplicates the trie walk for a small gain.
+
+## What the machine code shows (29 Dec 2026)
+
+Raw files: `results/2026-12-29-jit-machine-code/`. This is the code of the release build,
+read out of the running process, with 10 s of 1 ms samples placed on it.
+
+Per corpus pass, ZJIT retires 36% fewer instructions (8.48 against 13.22 billion) and takes
+28% fewer cycles (1.71 against 2.37 billion), the same 28% as the wall-clock gap above.
+
+**The main difference is Array access.** YJIT 4.1.0 calls a C function for every `Array#[]`
+(`rb_yarv_ary_entry_internal`) and `Array#[]=` (`rb_ary_store`). ZJIT emits both inline and
+calls `rb_ary_store` only for a frozen, shared or growing array. 27% of YJIT's samples are
+inside those C functions and what they call; for ZJIT it is under 0.5%.
+
+In the Viterbi inner loop, which runs 17.2 million times per pass, for one edge:
+
+| | YJIT | ZJIT |
+| --- | --- | --- |
+| Instructions, including C callees | 216 | 164 |
+| C calls | 4 | 0 |
+| Array class checks | 4 | 1 |
+| Local variables | read from and written to the VM stack | registers and spill slots |
+
+Estimated parts of the 0.148 s gap (sample share × time from the section above):
+
+| | YJIT | ZJIT | Saved | Share of the gap |
+| --- | --- | --- | --- | --- |
+| Array writes | 0.071 s | 0.012 s | 0.059 s | about 40% |
+| Array reads | 0.144 s | 0.101 s | 0.043 s | about 30% |
+| Everything else (locals, guards, calls) | | | 0.046 s | about 30% |
+
+The figure for writes has a second, independent estimate: 2.37 million lattice nodes × 9
+writes × the 2.8 ns difference per write in `bench/jit_ops.rb` gives 0.060 s. The split between
+reads and everything else is softer, because samples can land a few instructions late.
+
+`bench/jit_ops.rb` times one operation at a time (ns each):
+
+| | YJIT | ZJIT |
+| --- | --- | --- |
+| `Array#[]=` | 3.66 | 0.84 |
+| `Array#[]`, independent (includes an add) | 1.79 | 1.17 |
+| `Array#[]`, each index read from the last | 2.04 | 2.62 |
+
+- Inlining does not win everywhere. When each read needs the previous one, ZJIT is slower. A
+  likely reason, not tested: it picks the length and data pointer with conditional selects, so
+  the next address waits for all of them, where the C function branches and is predicted.
+- ZJIT leaves work on the table. For one edge it reloads spilled array pointers 27 times and
+  recomputes each array's length and data pointer on every read, though no array changes in
+  that loop.
+- It also re-checks that `matrix` is an Array on every edge, because nothing reads it before the
+  loop. Reading `matrix[0]` first removes that check but changed the time by only about 1%,
+  within noise, so it was not adopted.
+- These results are for one program on one machine (Apple M4, arm64) and Ruby 4.1.0.
