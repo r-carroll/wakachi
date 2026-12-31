@@ -3,24 +3,19 @@
 Deadline: Jan 17, 2027 JST (submit by Jan 16 Eastern). Submit at https://cfp.rubykaigi.org/events/2027
 Format: 30-minute talk, English, in-person in Miyazaki.
 
-## Title options
+## Title
 
-1. **Wakachi: MeCab in Pure Ruby, Near FFI Speed** ← recommended
-2. Replacing MeCab with Pure Ruby (and Matching It Sentence for Sentence)
-3. A MeCab-Compatible Morphological Analyzer with No C Extension
+1. **Wakachi: MeCab in Pure Ruby, Near FFI Speed**
 
-## Abstract (for the form)
+## Abstract
 
-Kept under 600 characters, the limit the form has had in past years. Check the live form.
-
-Tokenizing Japanese in Ruby usually means MeCab, a C++ library, behind FFI. Wakachi does it in pure Ruby: no C extension, no FFI. Its segmentation matches MeCab on all 9,100 sentences of a public corpus, and its full output on 423,000 generated ones, down to a character where MeCab reads past the end of its own table. With ZJIT it takes 1.3x the time of calling MeCab through FFI. I will show how: a trie in one sorted string, a lattice that allocates nothing, a Viterbi search that breaks ties as MeCab does, and the machine code that makes ZJIT 28% faster than YJIT on it.
+Tokenizing Japanese in Ruby usually means reaching for MeCab, a C++ library, behind FFI. Wakachi does it in pure Ruby: no C extension, no FFI. Its segmentation matches MeCab on all 9,100 sentences of a public corpus, and its full output on 423,000 generated ones, even on a character that sends MeCab past the end of its own table. With ZJIT it takes 1.3x the time of calling MeCab through FFI. I will show how: a trie in one sorted string, a lattice that allocates nothing, a Viterbi search that breaks ties as MeCab does, and the machine code that lets ZJIT run it in 28% less time than YJIT.
 
 ## Details / outline for reviewers (30 min)
 
 1. **The problem (3 min).** MeCab is infrastructure for Japanese text in Ruby, but it is
    a native dependency: system package, dictionary paths, encoding mismatches
-   (EUC-JP source vs UTF-8), FFI bindings. What breaks, and where (containers, serverless,
-   Windows, new Ruby releases).
+   (EUC-JP source vs UTF-8), FFI bindings. What gets more difficult, and where: extra system packages in containers, bundling native libraries for serverless, and the same dictionary giving different output on Mac and Linux.
 2. **What "MeCab-compatible" actually requires (7 min).** Not just plausible tokenization —
    identical output. char.def / unk.def / matrix.def semantics, unknown-word handling
    (INVOKE / GROUP / LENGTH, max-grouping-size), space skipping, and the subtle part:
@@ -35,8 +30,8 @@ Tokenizing Japanese in Ruby usually means MeCab, a C++ library, behind FFI. Waka
    than algorithmic cleverness in Ruby.
 4. **The JIT story (8 min).** Same corpus, M4, building a result per token: natto
    (FFI) 0.33s; Wakachi 0.58s YJIT, 0.42s ZJIT. Only counting tokens: MeCab in C++ 0.039s;
-   Wakachi 3.4s interpreted. Then why ZJIT is 28% faster than
-   YJIT here, from the machine code of the hot loops: YJIT 4.1 calls a C function for every
+   Wakachi 3.4s interpreted. Then why ZJIT takes 28% less time
+   than YJIT here, from the machine code of the hot loops: YJIT 4.1 calls a C function for every
    `Array#[]` and `Array#[]=`, ZJIT emits both inline, and that is roughly 70% of the gap
    (an estimate from samples). Where inlining loses: reads that each wait for the last one
    are slower under ZJIT. What ZJIT still leaves on the table (reloaded pointers, array
